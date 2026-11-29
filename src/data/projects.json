@@ -1,24 +1,50 @@
 [
-    {
-        "title": "Procedural City Generator",
-        "desc": "The objective was creating an application that generates a 3D city model procedurally using algorithms and user-defined parameters.",
-        "longDesc": "Fully Generated 3D city model using Python and OpenGL with a Freeview camera able to travel anywhere on the map with hand gestures mapped to an XBOX Kinect and collision detection.",
-        "tech": [
-            "Python",
-            "OpenGL"
-        ],
-        "image": "/procedural_gen.jpg"
-    },
-    {
-        "title": "Mars Parcel Tracking System",
-        "desc": "A .NET 9 Web API for registering parcels destined for Mars, tracking status during transition, and exposing parcel data for consumption.",
-        "longDesc": "A CRUD Web API built with .NET 9 and C# that allows users to register parcels, update their status, and retrieve parcel information. The API follows RESTful principles and includes proper error handling and validation.",
-        "tech": [
-            ".Net 9",
-            "C#",
-            "CRUD",
-            "Swagger"
-        ],
-        "image": "/mars_tracking.png"
-    }
+  {
+    "title": "Bug Tracker",
+    "desc": "An Angular issue-tracking app backed by Azure Functions, with a kanban board, priorities and a clean REST API.",
+    "longDesc": "A full-stack bug tracking tool built with Angular and TypeScript on the front end and a serverless Azure Functions backend in C#. Teams can create, assign and prioritise issues, move them through a review workflow, and see progress at a glance. The API is secure, cloud-hosted and designed around a simple REST contract.",
+    "tech": [
+      "Angular",
+      "TypeScript",
+      "Azure Functions",
+      "C#",
+      "REST API"
+    ],
+    "image": "/bug_tracker.png"
+  },
+  {
+    "title": "2D Fighting Game",
+    "desc": "A browser-based 2D fighter built from scratch in vanilla JavaScript with canvas rendering, hit detection and responsive controls.",
+    "longDesc": "A fully playable 2D fighting game written in vanilla JavaScript using the HTML5 Canvas API. It features character movement, attacks, hit detection, health bars, round logic and keyboard controls - no frameworks or game engine required. The project focuses on a clean game loop, collision handling and frame-based animation.",
+    "tech": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS",
+      "Game Loop"
+    ],
+    "image": "/fighting_game.png",
+    "badge": "Game"
+  },
+  {
+    "title": "Procedural City Generator",
+    "desc": "The objective was creating an application that generates a 3D city model procedurally using algorithms and user-defined parameters.",
+    "longDesc": "Fully generated 3D city model using Python and OpenGL with a free-view camera able to travel anywhere on the map, with hand gestures mapped to an Xbox Kinect and collision detection.",
+    "tech": [
+      "Python",
+      "OpenGL"
+    ],
+    "image": "/procedural_gen.jpg"
+  },
+  {
+    "title": "Mars Parcel Tracking System",
+    "desc": "A .NET 9 Web API for registering parcels destined for Mars, tracking status during transit, and exposing parcel data for consumption.",
+    "longDesc": "A CRUD Web API built with .NET 9 and C# that allows users to register parcels, update their status, and retrieve parcel information. The API follows RESTful principles and includes proper error handling and validation.",
+    "tech": [
+      ".NET 9",
+      "C#",
+      "CRUD",
+      "Swagger"
+    ],
+    "image": "/mars_tracking.png"
+  }
 ]
