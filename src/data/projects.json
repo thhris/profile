@@ -1,16 +1,16 @@
 [
   {
-    "title": "Bug Tracker",
-    "desc": "An Angular issue-tracking app backed by Azure Functions, with a kanban board, priorities and a clean REST API.",
-    "longDesc": "A full-stack bug tracking tool built with Angular and TypeScript on the front end and a serverless Azure Functions backend in C#. Teams can create, assign and prioritise issues, move them through a review workflow, and see progress at a glance. The API is secure, cloud-hosted and designed around a simple REST contract.",
+    "title": "MetalFX Upscaler for BG3",
+    "desc": "A macOS UI that patches Baldur's Gate 3's config and swaps its upscaling pipeline for Apple's MetalFX, sharpening visuals and improving frame rates.",
+    "longDesc": "A native macOS application that updates Baldur's Gate 3's configuration files and, through an existing library, replaces the game's built-in upscaling pipeline with Apple's MetalFX upscaler. It gives Mac players better performance and cleaner image quality without manually editing config files, exposing the available options through a small, focused interface.",
     "tech": [
-      "Angular",
-      "TypeScript",
-      "Azure Functions",
-      "C#",
-      "REST API"
+      "macOS",
+      "MetalFX",
+      "Upscaling",
+      "Config editing"
     ],
-    "image": "/bug_tracker.png"
+    "image": "/metalFX-ui-for-BG3.jpg",
+    "badge": "macOS"
   },
   {
     "title": "2D Fighting Game",
@@ -26,6 +26,20 @@
     "badge": "Game",
     "link": "/projects/fighting_game/",
     "playable": true
+  },
+  {
+    "title": "Bug Tracker",
+    "desc": "An Angular issue-tracking app backed by Azure Functions, with a kanban board, priorities and a clean REST API.",
+    "longDesc": "A full-stack bug tracking tool built with Angular and TypeScript on the front end and a serverless Azure Functions backend in C#. Teams can create, assign and prioritise issues, move them through a review workflow, and see progress at a glance. The API is secure, cloud-hosted and designed around a simple REST contract.",
+    "tech": [
+      "Angular",
+      "TypeScript",
+      "Azure Functions",
+      "C#",
+      "REST API"
+    ],
+    "image": "/bug_tracker.png",
+    "badge": "Full stack"
   },
   {
     "title": "Procedural City Generator",
