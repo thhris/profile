@@ -1,14 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import projects from '../data/projects.json';
 import ProjectCard from './ProjectCard';
+import GameModal from './GameModal';
 
-function resolveImage(image) {
-  if (!image) return '';
-  const path = image.startsWith('/') ? image : `/${image}`;
-  return `${process.env.PUBLIC_URL || ''}${path}`;
+/** Resolve a public/ asset path against the app's deployed base URL. */
+function resolvePath(path) {
+  if (!path) return '';
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${process.env.PUBLIC_URL || ''}${normalized}`;
 }
 
 export default function Projects() {
+  const [activeGame, setActiveGame] = useState(null);
+
   return (
     <section id="projects" className="section">
       <div className="container">
@@ -25,11 +29,24 @@ export default function Projects() {
           {projects.map((project) => (
             <ProjectCard
               key={project.title}
-              project={{ ...project, image: resolveImage(project.image) }}
+              project={{
+                ...project,
+                image: resolvePath(project.image),
+                link: resolvePath(project.link)
+              }}
+              onPlay={setActiveGame}
             />
           ))}
         </div>
       </div>
+
+      {activeGame && (
+        <GameModal
+          title={activeGame.title}
+          src={activeGame.link}
+          onClose={() => setActiveGame(null)}
+        />
+      )}
     </section>
   );
 }

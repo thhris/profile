@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Samurai Duel</title>
+    <style>
+        :root {
+            --gold: #f5d76e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: #0d0d14;
+            color: #f7f7fb;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .stage {
+            position: relative;
+            width: min(100%, 1024px, calc((100vh - 32px) * 16 / 9));
+            aspect-ratio: 1024 / 576;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            touch-action: none;
+        }
+
+        .hud {
+            position: absolute;
+            z-index: 1;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            pointer-events: none;
+        }
+
+        .health-bar {
+            flex: 1 1 0;
+            height: 26px;
+            display: flex;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--gold);
+            overflow: hidden;
+        }
+
+        .health-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #a3e635);
+            transition: width 0.18s linear;
+        }
+
+        .enemy-bar .health-fill {
+            margin-left: auto;
+            background: linear-gradient(90deg, #ff6b6b, #e03131);
+        }
+
+        .timer {
+            flex: 0 0 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.72);
+            border: 2px solid var(--gold);
+            font-size: 28px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .overlay {
+            position: absolute;
+            z-index: 2;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 24px;
+            text-align: center;
+            background: rgba(8, 8, 16, 0.76);
+        }
+
+        .overlay[hidden] {
+            display: none;
+        }
+
+        #menu-title {
+            margin: 0;
+            font-size: clamp(28px, 5vw, 56px);
+            letter-spacing: 2px;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+
+        #menu-message {
+            margin: 0 0 12px;
+            font-size: clamp(14px, 2vw, 20px);
+        }
+
+        .controls {
+            display: grid;
+            gap: 8px;
+            font-size: clamp(11px, 1.6vw, 15px);
+            line-height: 1.5;
+        }
+
+        .controls strong {
+            color: var(--gold);
+            margin-right: 6px;
+        }
+
+        .touch-controls {
+            position: absolute;
+            z-index: 3;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            display: none;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px;
+            pointer-events: none;
+        }
+
+        .touch-pad {
+            display: flex;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .touch-btn {
+            min-width: 48px;
+            height: 48px;
+            padding: 0 10px;
+            border: 1px solid rgba(245, 215, 110, 0.45);
+            border-radius: 12px;
+            background: rgba(10, 15, 27, 0.78);
+            color: var(--gold);
+            font-size: 14px;
+            font-weight: 700;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .touch-btn.is-active {
+            background: rgba(245, 215, 110, 0.3);
+            transform: scale(0.95);
+        }
+
+        .touch-btn--attack {
+            min-width: 58px;
+            border-color: rgba(129, 140, 248, 0.65);
+            background: rgba(99, 102, 241, 0.4);
+            color: #fff;
+        }
+
+        .touch-btn--pause {
+            min-width: 40px;
+            background: rgba(0, 0, 0, 0.55);
+            color: var(--text);
+        }
+
+        .touch-start {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 20px;
+            border: 1px solid var(--gold);
+            border-radius: 999px;
+            background: rgba(245, 215, 110, 0.16);
+            color: var(--gold);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (pointer: coarse), (max-width: 768px) {
+            .touch-controls,
+            .touch-start {
+                display: flex;
+            }
+
+            .controls {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stage">
+        <div class="hud">
+            <div class="health-bar"><div id="player-health" class="health-fill"></div></div>
+            <div id="timer" class="timer">60</div>
+            <div class="health-bar enemy-bar"><div id="enemy-health" class="health-fill"></div></div>
+        </div>
+
+        <canvas width="1024" height="576" aria-label="Samurai Duel game"></canvas>
+
+        <div class="touch-controls" aria-label="Player 1 touch controls">
+            <div class="touch-pad">
+                <button type="button" class="touch-btn" data-key="a" aria-label="Move left">&#9664;</button>
+                <button type="button" class="touch-btn" data-key="d" aria-label="Move right">&#9654;</button>
+            </div>
+            <div class="touch-pad">
+                <button type="button" class="touch-btn" data-key="w" aria-label="Jump">&#9650;</button>
+                <button type="button" class="touch-btn touch-btn--attack" data-key=" " aria-label="Attack">ATK</button>
+                <button type="button" class="touch-btn touch-btn--pause" data-key="p" aria-label="Pause">&#10074;&#10074;</button>
+            </div>
+        </div>
+
+        <div id="menu-screen" class="overlay">
+            <h1 id="menu-title">Samurai Duel</h1>
+            <p id="menu-message" role="status" aria-live="polite">Press Space or Enter to start</p>
+            <div class="controls">
+                <div><strong>Player 1</strong>A / D — move &nbsp;·&nbsp; W — jump &nbsp;·&nbsp; Space — attack</div>
+                <div><strong>Player 2</strong>← / → — move &nbsp;·&nbsp; ↑ — jump &nbsp;·&nbsp; Enter — attack</div>
+                <div><strong>Pause</strong>P or Esc</div>
+            </div>
+            <button id="touch-start" class="touch-start" type="button">Play</button>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/sprite.js"></script>
+    <script src="js/fighter.js"></script>
+    <script src="index.js"></script>
+    <script src="js/touch.js"></script>
+</body>
+</html>

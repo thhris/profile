@@ -1,70 +1,62 @@
-# Getting Started with Create React App
+# Teodor Hristoforov — Portfolio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A personal portfolio built with React. It presents my experience, featured projects
+and the technologies I work with.
 
-## Available Scripts
+## Development
 
-In the project directory, you can run:
+```bash
+npm install
+npm start
+```
 
-### `npm start`
+The app runs at [http://localhost:3000](http://localhost:3000).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Build & deploy
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+npm run build
+```
 
-### `npm test`
+The production build is written to `build/`. The published site lives in `docs/`
+and is served from GitHub Pages.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Adding a project
 
-### `npm run build`
+Projects live in `src/data/projects.json`:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```json
+{
+  "title": "Project name",
+  "desc": "Short summary shown on the card.",
+  "longDesc": "Longer explanation revealed by the details toggle.",
+  "tech": ["Angular", "Azure Functions"],
+  "image": "/my_project.png",
+  "badge": "Latest",
+  "link": "https://example.com"
+}
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Place the image in `public/` and reference it with a leading slash. The `badge`
+and `link` fields are optional; when `link` is present the card shows an
+"Open project" action. Cards expect a 16:9 image for the best result.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Playable projects
 
-### `npm run eject`
+Self-contained HTML/JS projects can live in their own folder under `public/`,
+for example `public/projects/my-game/` with an `index.html`, `js/` and `img/`.
+Use relative paths inside that folder (e.g. `./js/main.js`) so it works under
+the `/profile/` base path. Then point the card at it:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```json
+{
+  "title": "My Game",
+  "image": "/my_game.png",
+  "link": "/projects/my-game/",
+  "playable": true
+}
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+With `playable: true`, clicking the card opens the project in an in-page dialog.
+Because Create React App copies `public/` verbatim, the game stays outside the
+React bundle and is only downloaded when someone plays it.

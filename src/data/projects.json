@@ -23,7 +23,9 @@
       "Game Loop"
     ],
     "image": "/fighting_game.png",
-    "badge": "Game"
+    "badge": "Game",
+    "link": "/projects/fighting_game/",
+    "playable": true
   },
   {
     "title": "Procedural City Generator",

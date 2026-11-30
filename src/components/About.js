@@ -85,14 +85,12 @@ export default function About() {
             </svg>
           </span>
           <div className="ai-copy">
-            <span className="eyebrow">AI in practice</span>
-            <h3 id="ai-panel-title">AI, used deliberately</h3>
+            <h3 id="ai-panel-title">AI in practice</h3>
             <p>
-              I use AI tools in my day-to-day work at the companies I&apos;ve worked
-              with to boost productivity and make code more reliable and testable
-              &mdash; never as a substitute for understanding it. I also have hands-on
-              experience with local AI models and have attended Microsoft seminars
-              covering AI fundamentals, agent harnesses and practical skills.
+              I use AI daily to work faster and write reliable, testable code,
+              always understanding the result. I also explore local models and
+              have attended Microsoft sessions on AI fundamentals, agent harnesses
+              and practical skills.
             </p>
           </div>
         </aside>

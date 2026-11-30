@@ -1,14 +1,37 @@
 import React, { useId, useState } from 'react';
 
-export default function ProjectCard({ project }) {
+export default function ProjectCard({ project, onPlay }) {
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
 
+  const playable = Boolean(project.playable && onPlay);
+  const openGame = () => onPlay(project);
+
+  const mediaProps = playable
+    ? {
+        role: 'button',
+        tabIndex: 0,
+        'aria-label': `Play ${project.title}`,
+        onClick: openGame,
+        onKeyDown: (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openGame();
+          }
+        }
+      }
+    : {};
+
   return (
     <article className="project-card">
-      <div className="project-media">
+      <div className={`project-media${playable ? ' project-media--playable' : ''}`} {...mediaProps}>
         {project.badge && <span className="project-badge">{project.badge}</span>}
         <img src={project.image} alt={`${project.title} preview`} loading="lazy" />
+        {playable && (
+          <span className="project-play-hint" aria-hidden="true">
+            <span>▶ Play now</span>
+          </span>
+        )}
       </div>
 
       <div className="project-body">
@@ -35,14 +58,23 @@ export default function ProjectCard({ project }) {
             </svg>
           </button>
 
-          {project.link && (
-            <a className="project-link" href={project.link} target="_blank" rel="noreferrer">
-              Open project
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M7 17 17 7" />
-                <path d="M8 7h9v9" />
+          {playable ? (
+            <button type="button" className="project-link project-play" onClick={openGame}>
+              Play now
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
               </svg>
-            </a>
+            </button>
+          ) : (
+            project.link && (
+              <a className="project-link" href={project.link} target="_blank" rel="noreferrer">
+                Open project
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7" />
+                  <path d="M8 7h9v9" />
+                </svg>
+              </a>
+            )
           )}
         </div>
 
