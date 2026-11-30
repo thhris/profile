@@ -6,6 +6,7 @@ import GameModal from './GameModal';
 /** Resolve a public/ asset path against the app's deployed base URL. */
 function resolvePath(path) {
   if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
   const normalized = path.startsWith('/') ? path : `/${path}`;
   return `${process.env.PUBLIC_URL || ''}${normalized}`;
 }

@@ -1,16 +1,17 @@
 [
   {
-    "title": "MetalFX Upscaler for BG3",
-    "desc": "A macOS UI that patches Baldur's Gate 3's config and swaps its upscaling pipeline for Apple's MetalFX, sharpening visuals and improving frame rates.",
-    "longDesc": "A native macOS application that updates Baldur's Gate 3's configuration files and, through an existing library, replaces the game's built-in upscaling pipeline with Apple's MetalFX upscaler. It gives Mac players better performance and cleaner image quality without manually editing config files, exposing the available options through a small, focused interface.",
+    "title": "MacGestures",
+    "desc": "A lightweight open source macOS tool built in Swift that adds middle mouse clicks and volume controls to trackpad gestures.",
+    "longDesc": "A lightweight open source tool I created and released, implemented in Swift. MacGestures adds middle mouse clicks to trackpad gestures and includes volume controls that can be used with 4-finger gestures.",
     "tech": [
+      "Swift",
       "macOS",
-      "MetalFX",
-      "Upscaling",
-      "Config editing"
+      "Trackpad Gestures",
+      "Open Source"
     ],
-    "image": "/metalFX-ui-for-BG3.jpg",
-    "badge": "macOS"
+    "image": "/mac_gestures.png",
+    "badge": "macOS",
+    "link": "https://github.com/thhris/MacGestures"
   },
   {
     "title": "2D Fighting Game",
@@ -26,6 +27,19 @@
     "badge": "Game",
     "link": "/projects/fighting_game/",
     "playable": true
+  },
+  {
+    "title": "MetalFX Upscaler for BG3",
+    "desc": "A macOS UI that patches Baldur's Gate 3's config and swaps its upscaling pipeline for Apple's MetalFX, sharpening visuals and improving frame rates.",
+    "longDesc": "A native macOS application that updates Baldur's Gate 3's configuration files and, through an existing library, replaces the game's built-in upscaling pipeline with Apple's MetalFX upscaler. It gives Mac players better performance and cleaner image quality without manually editing config files, exposing the available options through a small, focused interface.",
+    "tech": [
+      "macOS",
+      "MetalFX",
+      "Upscaling",
+      "Config editing"
+    ],
+    "image": "/metalFX-ui-for-BG3.jpg",
+    "badge": "macOS"
   },
   {
     "title": "Bug Tracker",
