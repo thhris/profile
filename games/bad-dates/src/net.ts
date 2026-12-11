@@ -41,10 +41,17 @@ namespace BadDates {
     private peer: any = null;
     private conns = new Map<string, any>();
     private attempts = 0;
+    private preferred: string | null = null;
 
-    start(): void {
+    /** `preferredCode` reuses a room code after a page refresh. */
+    start(preferredCode?: string): void {
       this.attempts += 1;
-      const code = makeRoomCode();
+
+      if (preferredCode) {
+        this.preferred = preferredCode;
+      }
+
+      const code = this.preferred && this.attempts <= 2 ? this.preferred : makeRoomCode();
       const peer = new Peer(`baddates-${code}`, { debug: 0 });
       this.peer = peer;
 

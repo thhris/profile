@@ -146,11 +146,67 @@ namespace BadDates {
   };
 
   // A "join" query parameter (e.g. from a scanned QR code) jumps straight in.
+  // Session storage lets a refreshed tab pick up where it was: phones auto-rejoin
+  // their room, and the TV reopens the room with the game exactly as it was.
+  const HOST_SESSION_KEY = 'bad-dates-host';
+  const PHONE_SESSION_KEY = 'bad-dates-phone';
   const initialJoin = new URLSearchParams(window.location.search).get('join');
+  let autoRejoin = false;
+  let resumeHost: {
+    code: string;
+    revision: number;
+    roster: Array<{ name: string; playerId: number }>;
+    game: unknown;
+  } | null = null;
 
-  if (initialJoin) {
+  function readSession<T>(key: string): T | null {
+    try {
+      const raw = window.sessionStorage.getItem(key);
+      return raw ? (JSON.parse(raw) as T) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeSession(key: string, value: unknown): void {
+    try {
+      window.sessionStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Storage can be unavailable; the game still works without persistence.
+    }
+  }
+
+  function clearSessions(): void {
+    try {
+      window.sessionStorage.removeItem(HOST_SESSION_KEY);
+      window.sessionStorage.removeItem(PHONE_SESSION_KEY);
+    } catch {
+      // Ignore.
+    }
+  }
+
+  const savedHostSession = readSession<{
+    code: string;
+    revision: number;
+    roster: Array<{ name: string; playerId: number }>;
+    game: unknown;
+  }>(HOST_SESSION_KEY);
+  const savedPhoneSession = readSession<{ code: string; name: string }>(PHONE_SESSION_KEY);
+
+  if (savedHostSession && typeof savedHostSession.code === 'string') {
+    resumeHost = savedHostSession;
+  } else if (initialJoin) {
     state.mode = 'join';
     state.joinCode = sanitizeCode(initialJoin);
+  } else if (
+    savedPhoneSession &&
+    typeof savedPhoneSession.code === 'string' &&
+    typeof savedPhoneSession.name === 'string'
+  ) {
+    state.mode = 'join';
+    state.joinCode = sanitizeCode(savedPhoneSession.code);
+    state.joinName = savedPhoneSession.name;
+    autoRejoin = true;
   }
 
   const screen = document.getElementById('screen');
@@ -233,6 +289,16 @@ namespace BadDates {
 
     if (button) {
       button.focus();
+    }
+  }
+
+  /** Keeps the join button's disabled state in sync without re-rendering (which
+   * would steal focus while typing). Called from both join input handlers. */
+  function refreshJoinButton(): void {
+    const button = screen?.querySelector<HTMLButtonElement>('[data-action="join-connect"]');
+
+    if (button) {
+      button.disabled = !(state.joinCode && state.joinName.trim());
     }
   }
 
@@ -1362,7 +1428,9 @@ namespace BadDates {
 
     return `
       <header class="game-bar">
-        <span class="wordmark"><span>Bad</span> Dates</span>
+        <button type="button" class="wordmark" data-action="leave-room" title="Leave the room">
+          <span>Bad</span> Dates
+        </button>
         <div class="game-bar__meta">
           <span class="meta-pill">Room <strong>${escapeHtml(state.joinCode)}</strong></span>
           <span class="meta-pill">Round <strong>${view.round}</strong></span>
@@ -1886,6 +1954,42 @@ namespace BadDates {
         view: state.game ? buildPlayerView(state.game, entry.playerId) : lobbyView(entry)
       });
     }
+
+    saveHostSession();
+  }
+
+  /** Persists the room so a TV refresh can restore it: same code, same game. */
+  function saveHostSession(): void {
+    writeSession(HOST_SESSION_KEY, {
+      code: state.hostCode,
+      revision: state.revision,
+      roster: state.roster.map((entry) => ({ name: entry.name, playerId: entry.playerId })),
+      game: state.game
+    });
+  }
+
+  function isRestorableGame(value: unknown): value is Game {
+    if (!value || typeof value !== 'object') {
+      return false;
+    }
+
+    const game = value as Partial<Game>;
+
+    return (
+      Array.isArray(game.players) &&
+      game.players.length >= 3 &&
+      game.players.every(
+        (player) =>
+          player &&
+          typeof player.name === 'string' &&
+          !!player.hand &&
+          Array.isArray(player.hand.charms) &&
+          Array.isArray(player.hand.disasters)
+      ) &&
+      Array.isArray(game.buildOrder) &&
+      typeof game.goal === 'number' &&
+      (game.phase === 'build' || game.phase === 'sabotage' || game.phase === 'judge' || game.phase === 'result')
+    );
   }
 
   function handleJoin(connId: string, rawName: string): void {
@@ -2037,25 +2141,12 @@ namespace BadDates {
     renderApp();
   }
 
-  function startHosting(): void {
-    closeNet();
-    state.mode = 'host';
-    state.netError = '';
-    state.roster = [];
-    state.revision = 0;
-
-    if (typeof Peer === 'undefined') {
-      state.netError = 'Could not load the connection library — check your internet and reload the page.';
-      renderApp();
-      return;
-    }
-
-    const host = new HostNet();
-    state.host = host;
-
+  function wireHost(host: HostNet): void {
     host.onReady = (code) => {
       state.hostCode = code;
       state.hostReady = true;
+      saveHostSession();
+      broadcastViews();
       renderApp();
     };
     host.onError = (message) => {
@@ -2073,8 +2164,66 @@ namespace BadDates {
         renderApp();
       }
     };
+  }
 
+  function startHosting(): void {
+    closeNet();
+    state.mode = 'host';
+    state.netError = '';
+    state.roster = [];
+    state.revision = 0;
+
+    if (typeof Peer === 'undefined') {
+      state.netError = 'Could not load the connection library — check your internet and reload the page.';
+      renderApp();
+      return;
+    }
+
+    const host = new HostNet();
+    state.host = host;
+    wireHost(host);
     host.start();
+    renderApp();
+  }
+
+  /** TV refresh recovery: reopen the same room code with the game restored. */
+  function resumeHosting(saved: {
+    code: string;
+    revision: number;
+    roster: Array<{ name: string; playerId: number }>;
+    game: unknown;
+  }): void {
+    closeNet();
+    state.mode = 'host';
+    state.netError = '';
+
+    if (typeof Peer === 'undefined') {
+      state.netError = 'Could not load the connection library — check your internet and reload the page.';
+      renderApp();
+      return;
+    }
+
+    if (isRestorableGame(saved.game)) {
+      state.game = saved.game;
+      state.revision = Number(saved.revision) || 1;
+    } else {
+      state.game = null;
+      state.revision = 1;
+    }
+
+    state.roster = (Array.isArray(saved.roster) ? saved.roster : [])
+      .slice(0, 8)
+      .map((entry, index) => ({
+        connId: '',
+        name: String(entry && entry.name ? entry.name : `Player ${index + 1}`).slice(0, 24),
+        playerId: index,
+        online: false
+      }));
+
+    const host = new HostNet();
+    state.host = host;
+    wireHost(host);
+    host.start(saved.code);
     renderApp();
   }
 
@@ -2139,6 +2288,7 @@ namespace BadDates {
       state.myId = Number(msg.playerId);
       state.connecting = false;
       state.netError = '';
+      writeSession(PHONE_SESSION_KEY, { code: state.joinCode, name: state.joinName.trim() });
       renderApp();
       return;
     }
@@ -2146,6 +2296,12 @@ namespace BadDates {
     if (msg.type === 'rejected') {
       state.connecting = false;
       state.netError = String(msg.reason || 'You cannot join this game.');
+
+      try {
+        window.sessionStorage.removeItem(PHONE_SESSION_KEY);
+      } catch {
+        // Ignore.
+      }
 
       try {
         state.client?.close();
@@ -2240,6 +2396,7 @@ namespace BadDates {
       // Best effort.
     }
 
+    clearSessions();
     state.host = null;
     state.client = null;
     state.roster = [];
@@ -2453,6 +2610,10 @@ namespace BadDates {
     }
 
     if (action === 'leave-room') {
+      if (!window.confirm('Leave the room?')) {
+        return;
+      }
+
       closeNet();
       state.mode = 'home';
       state.netError = '';
@@ -2520,6 +2681,34 @@ namespace BadDates {
       return;
     }
 
+    if (action === 'select-card') {
+      const cardId = target.dataset.cardId;
+
+      if (!cardId) {
+        return;
+      }
+
+      // Phones pick from their own view payload — no local game object exists,
+      // so this must be handled before the `if (!game)` guard below.
+      if (state.mode === 'join' && state.view) {
+        const limit = state.view.phase === 'build' ? 2 : 1;
+        phoneToggleSelection(cardId, limit, state.view.phase === 'build' ? 'Charm' : 'Red Flag');
+        return;
+      }
+
+      if (!game) {
+        return;
+      }
+
+      if (game.phase === 'build') {
+        toggleSelection(cardId, 2, 'Charm');
+      } else if (game.phase === 'sabotage') {
+        toggleSelection(cardId, 1, 'Red Flag');
+      }
+
+      return;
+    }
+
     if (action === 'start-game') {
       startGame();
       return;
@@ -2534,25 +2723,6 @@ namespace BadDates {
       clearTurnState();
       renderApp();
       focusHeading();
-      return;
-    }
-
-    if (action === 'select-card') {
-      const cardId = target.dataset.cardId;
-
-      if (!cardId) {
-        return;
-      }
-
-      if (state.mode === 'join' && state.view) {
-        const limit = state.view.phase === 'build' ? 2 : 1;
-        phoneToggleSelection(cardId, limit, state.view.phase === 'build' ? 'Charm' : 'Red Flag');
-      } else if (game.phase === 'build') {
-        toggleSelection(cardId, 2, 'Charm');
-      } else if (game.phase === 'sabotage') {
-        toggleSelection(cardId, 1, 'Red Flag');
-      }
-
       return;
     }
 
@@ -2638,19 +2808,13 @@ namespace BadDates {
       }
 
       state.joinCode = next;
-
-      // Enable the join button in place — re-rendering would steal focus mid-typing.
-      const connectBtn = screen?.querySelector<HTMLButtonElement>('[data-action="join-connect"]');
-
-      if (connectBtn) {
-        connectBtn.disabled = !(state.joinCode && state.joinName.trim());
-      }
-
+      refreshJoinButton();
       return;
     }
 
     if (target.dataset.joinName !== undefined) {
       state.joinName = target.value;
+      refreshJoinButton();
       return;
     }
 
@@ -2703,5 +2867,21 @@ namespace BadDates {
     screen.addEventListener('click', handleClick);
     screen.addEventListener('input', handleInput);
     renderApp();
+
+    // Refresh recovery: a phone jumps straight back into its room; the TV
+    // reopens the same room with the game exactly where it was.
+    if (resumeHost) {
+      resumeHosting(resumeHost);
+    } else if (autoRejoin && state.joinCode && state.joinName.trim()) {
+      startJoining();
+    }
+
+    // While the TV hosts a live room, warn before the tab is closed or refreshed.
+    window.addEventListener('beforeunload', (event) => {
+      if (state.mode === 'host' && state.host && state.hostReady) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    });
   }
 }
