@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "removeComments": false
   },
-  "files": ["src/cards.ts", "src/game.ts", "src/main.ts"]
+  "files": ["src/cards.ts", "src/game.ts", "src/net.ts", "src/main.ts"]
 }

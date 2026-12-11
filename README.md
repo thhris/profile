@@ -73,8 +73,14 @@ npm run build:game
 ```
 
 `npm start` and `npm run build` run that compile step automatically. The game is
-a local pass-and-play dating card game for 3–8 players. The first player to 7
-points wins by default; the setup screen accepts an optional custom goal.
+a dating card game for 3–8 players. The first player to 7 points wins by
+default; the setup screen accepts an optional custom goal.
+
+There are three ways to play: **host a room** (the big screen shows a room code
+and QR — everyone joins from their phone via peer-to-peer WebRTC and plays their
+hand there, while the TV shows the table), **join with a code**, or classic
+**pass & play** on a single device. The room mode needs no server: the host's
+browser acts as the hub using PeerJS's free signaling service.
 
 The setup screen has a switch for every pack: Base Deck, Mixed Bag, Geek Pack,
 Geekier Pack, Convention Pack, Storybook Pack, Holiday Pack, Steamy Pack, Dark
