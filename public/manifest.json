@@ -20,6 +20,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#070b14",
-  "background_color": "#070b14"
+  "theme_color": "#f5f5f7",
+  "background_color": "#f5f5f7"
 }

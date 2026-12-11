@@ -14,7 +14,10 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "build:game": "tsc -p games/bad-dates/tsconfig.json",
+    "prestart": "npm run build:game",
     "start": "react-scripts start",
+    "prebuild": "npm run build:game",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
@@ -40,6 +43,7 @@
     ]
   },
   "devDependencies": {
-    "gh-pages": "^6.3.0"
+    "gh-pages": "^6.3.0",
+    "typescript": "^4.9.5"
   }
 }

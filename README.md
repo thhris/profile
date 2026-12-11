@@ -60,3 +60,23 @@ the `/profile/` base path. Then point the card at it:
 With `playable: true`, clicking the card opens the project in an in-page dialog.
 Because Create React App copies `public/` verbatim, the game stays outside the
 React bundle and is only downloaded when someone plays it.
+
+### Bad Dates card game
+
+The footer links to a standalone card game in
+`public/projects/bad-dates/`. Its source lives in
+`games/bad-dates/src/` and is compiled into
+`public/projects/bad-dates/game.js`:
+
+```bash
+npm run build:game
+```
+
+`npm start` and `npm run build` run that compile step automatically. The game is
+a local pass-and-play dating card game for 3–8 players. The first player to 7
+points wins by default; the setup screen accepts an optional custom goal.
+
+The setup screen has a switch for every pack: Base Deck, Mixed Bag, Geek Pack,
+Geekier Pack, Convention Pack, Storybook Pack, Holiday Pack, Steamy Pack, Dark
+Secrets, Darker Secrets, and the Crowdfunded Pack. The deck is built from
+whichever switches are on, and the selection is remembered in `localStorage`.
