@@ -1,24 +1,101 @@
 :root {
-  --bg: #070b14;
-  --bg-elevated: #0b1220;
+  color-scheme: dark;
+  --bg: #09090b;
+  --bg-elevated: #171719;
   --surface: rgba(255, 255, 255, 0.04);
   --surface-strong: rgba(255, 255, 255, 0.07);
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --text: #eef2ff;
-  --text-muted: #94a3b8;
-  --accent: #818cf8;
-  --accent-2: #22d3ee;
-  --accent-soft: rgba(99, 102, 241, 0.14);
-  --gradient: linear-gradient(135deg, #818cf8 0%, #22d3ee 100%);
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-display: 'Sora', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --text: #f5f5f7;
+  --text-muted: #a1a1a6;
+  --accent: #f5f5f7;
+  --accent-2: #a1a1a6;
+  --accent-soft: rgba(255, 255, 255, 0.07);
+  --accent-contrast: #1d1d1f;
+  --selection-background: rgba(255, 255, 255, 0.22);
+  --selection-foreground: #ffffff;
+  --header-surface: rgba(9, 9, 11, 0.82);
+  --hover-surface: rgba(255, 255, 255, 0.06);
+  --control-surface: rgba(255, 255, 255, 0.04);
+  --control-surface-hover: rgba(255, 255, 255, 0.08);
+  --portrait-shadow: 0 24px 48px -30px rgba(0, 0, 0, 0.75);
+  --image-overlay: rgba(0, 0, 0, 0.38);
+  --floating-surface: rgba(30, 30, 32, 0.92);
+  --floating-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.65);
+  --floating-icon-surface: rgba(255, 255, 255, 0.08);
+  --media-surface: #1c1c1e;
+  --media-overlay: rgba(0, 0, 0, 0.48);
+  --badge-border: rgba(255, 255, 255, 0.14);
+  --badge-surface: rgba(25, 25, 27, 0.88);
+  --chip-border: rgba(255, 255, 255, 0.09);
+  --chip-surface: rgba(255, 255, 255, 0.05);
+  --chip-text: #dedee0;
+  --play-hint-border: rgba(255, 255, 255, 0.35);
+  --play-hint-surface: rgba(29, 29, 31, 0.9);
+  --menu-surface: rgba(23, 23, 25, 0.98);
+  --contact-surface: #111113;
+  --status-halo: rgba(255, 255, 255, 0.2);
+  --status-halo-end: rgba(255, 255, 255, 0);
+  --floating-mark-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+  --nav-cta-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  --button-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+  --button-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.36);
+  --dropdown-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.72);
+  --badge-text: #f5f5f7;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --max-width: 1120px;
   --nav-height: 72px;
   --radius-sm: 0.7rem;
   --radius-md: 1rem;
   --radius-lg: 1.4rem;
-  --shadow-lg: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+  --shadow-lg: 0 24px 48px -30px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --bg-elevated: #ffffff;
+  --surface: rgba(0, 0, 0, 0.025);
+  --surface-strong: rgba(0, 0, 0, 0.05);
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --text: #1d1d1f;
+  --text-muted: #6e6e73;
+  --accent: #1d1d1f;
+  --accent-2: #424245;
+  --accent-soft: rgba(0, 0, 0, 0.06);
+  --accent-contrast: #ffffff;
+  --selection-background: rgba(29, 29, 31, 0.16);
+  --selection-foreground: #1d1d1f;
+  --header-surface: rgba(245, 245, 247, 0.82);
+  --hover-surface: rgba(0, 0, 0, 0.04);
+  --control-surface: rgba(255, 255, 255, 0.7);
+  --control-surface-hover: #ffffff;
+  --portrait-shadow: 0 24px 48px -30px rgba(0, 0, 0, 0.32);
+  --image-overlay: rgba(0, 0, 0, 0.12);
+  --floating-surface: rgba(255, 255, 255, 0.9);
+  --floating-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.28);
+  --floating-icon-surface: rgba(0, 0, 0, 0.06);
+  --media-surface: #e8e8ed;
+  --media-overlay: rgba(0, 0, 0, 0.22);
+  --badge-border: rgba(0, 0, 0, 0.08);
+  --badge-surface: rgba(255, 255, 255, 0.9);
+  --chip-border: rgba(0, 0, 0, 0.08);
+  --chip-surface: rgba(0, 0, 0, 0.035);
+  --chip-text: #424245;
+  --play-hint-border: rgba(255, 255, 255, 0.5);
+  --play-hint-surface: rgba(29, 29, 31, 0.9);
+  --menu-surface: rgba(255, 255, 255, 0.98);
+  --contact-surface: #ffffff;
+  --status-halo: rgba(0, 0, 0, 0.2);
+  --status-halo-end: rgba(0, 0, 0, 0);
+  --floating-mark-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+  --nav-cta-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  --button-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  --button-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.18);
+  --badge-text: #1d1d1f;
+  --shadow-lg: 0 24px 48px -30px rgba(0, 0, 0, 0.18);
 }
 
 *,
@@ -42,19 +119,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-}
-
-/* Ambient light behind the whole page */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60rem 60rem at 85% -10%, rgba(99, 102, 241, 0.2), transparent 62%),
-    radial-gradient(50rem 50rem at -10% 30%, rgba(34, 211, 238, 0.12), transparent 60%),
-    radial-gradient(45rem 45rem at 50% 110%, rgba(139, 92, 246, 0.12), transparent 62%);
 }
 
 img {
@@ -89,8 +153,8 @@ ul {
 }
 
 ::selection {
-  background: rgba(99, 102, 241, 0.45);
-  color: #fff;
+  background: var(--selection-background);
+  color: var(--selection-foreground);
 }
 
 :focus-visible {
@@ -141,14 +205,11 @@ ul {
   content: '';
   width: 1.6rem;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent-2));
+  background: var(--accent-2);
 }
 
 .gradient-text {
-  background: var(--gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 /* Buttons */
@@ -173,23 +234,23 @@ ul {
 }
 
 .btn-primary {
-  background: var(--gradient);
-  color: #06101f;
-  box-shadow: 0 12px 30px -12px rgba(56, 189, 248, 0.65);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: var(--button-shadow);
 }
 
 .btn-primary:hover {
-  box-shadow: 0 18px 40px -14px rgba(56, 189, 248, 0.75);
+  box-shadow: var(--button-shadow-hover);
 }
 
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--control-surface);
   border-color: var(--border);
   color: var(--text);
 }
 
 .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--control-surface-hover);
   border-color: var(--border-strong);
 }
 
