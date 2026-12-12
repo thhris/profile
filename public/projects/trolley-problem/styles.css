@@ -214,6 +214,18 @@ input:focus-visible,
   height: auto;
 }
 
+.home-train {
+  width: clamp(110px, 13vw, 155px);
+  margin-top: 0.2rem;
+  filter: drop-shadow(0 5px 0 rgba(34, 49, 79, 0.18));
+}
+
+.home-train svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .pulse-dot {
   width: 0.42rem;
   height: 0.42rem;
@@ -234,6 +246,37 @@ input:focus-visible,
   color: var(--blue);
   -webkit-text-stroke: 2.5px var(--ink);
   paint-order: stroke fill;
+}
+
+.hero__title .hero__title-drip {
+  position: relative;
+  display: inline-block;
+  color: var(--ink);
+  -webkit-text-stroke: 0;
+  paint-order: normal;
+}
+
+.hero__title-drip::before,
+.hero__title-drip::after {
+  position: absolute;
+  content: "";
+  background: #a91f2d;
+}
+
+.hero__title-drip::before {
+  left: 36%;
+  bottom: -0.2em;
+  width: 0.075em;
+  height: 0.19em;
+  border-radius: 0 0 999px 999px;
+}
+
+.hero__title-drip::after {
+  left: 72%;
+  bottom: -0.32em;
+  width: 0.09em;
+  height: 0.29em;
+  border-radius: 0 0 999px 999px;
 }
 
 .hero__subtitle {
@@ -382,6 +425,26 @@ input:focus-visible,
   justify-content: space-between;
   gap: 1rem;
   padding: 0.25rem 0 1rem;
+}
+
+.game-bar--card-pick {
+  justify-content: flex-start;
+  padding-bottom: 0.35rem;
+}
+
+.game-bar--card-pick .wordmark {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.game-bar--card-pick .wordmark:hover {
+  transform: none;
+  box-shadow: none;
+  color: var(--blue-deep);
 }
 
 .wordmark {
@@ -859,6 +922,10 @@ input:focus-visible,
   min-height: 24rem;
 }
 
+.game-main--card-pick {
+  min-height: 0;
+}
+
 .game-foot {
   margin-top: 1.4rem;
   padding-top: 0.9rem;
@@ -1028,10 +1095,12 @@ input:focus-visible,
 }
 
 .scene-card:nth-child(odd) {
+  --rest-angle: -1.4deg;
   transform: rotate(-1.4deg);
 }
 
 .scene-card:nth-child(even) {
+  --rest-angle: 1.5deg;
   transform: rotate(1.5deg);
 }
 
@@ -1075,7 +1144,7 @@ input:focus-visible,
   position: absolute;
   left: 6%;
   top: 50%;
-  width: clamp(64px, 9vw, 116px);
+  width: clamp(88px, 11vw, 150px);
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 5px 0 rgba(34, 49, 79, 0.25));
   z-index: 30;
@@ -1088,43 +1157,116 @@ input:focus-visible,
   height: auto;
 }
 
+.trolley-wheel__spokes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.steam-cloud {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 .scene-card {
   position: relative;
   z-index: 1;
 }
 
-/* The trolley crosses: along the stem, through the card stack on the chosen branch. */
+/* The crossing pauses at the switch, then surges down the chosen branch. */
+.track-scene--roll-a {
+  animation: track-rumble 1.55s cubic-bezier(0.18, 0.75, 0.25, 1) 5.05s both;
+}
+
+.track-scene--roll-b {
+  animation: track-rumble 1.55s cubic-bezier(0.18, 0.75, 0.25, 1) 5.05s both;
+}
+
 .track-scene--roll-a .trolley-sprite {
-  animation: roll-a 2s cubic-bezier(0.55, 0, 0.35, 1) 0.15s both;
+  animation: roll-a 5.6s cubic-bezier(0.38, 0.08, 0.22, 0.98) 0.15s both;
 }
 
 .track-scene--roll-b .trolley-sprite {
-  animation: roll-b 2s cubic-bezier(0.55, 0, 0.35, 1) 0.15s both;
+  animation: roll-b 5.6s cubic-bezier(0.38, 0.08, 0.22, 0.98) 0.15s both;
+}
+
+.track-scene--roll-a .trolley-wheel__spokes,
+.track-scene--roll-b .trolley-wheel__spokes {
+  animation: wheel-spin 0.46s linear 0.15s 12 both;
+}
+
+.track-scene--roll-a .steam-cloud,
+.track-scene--roll-b .steam-cloud {
+  animation: steam-puff 1.15s ease-out 0.15s 4 both;
+}
+
+.track-scene--roll-a .branch--a .branch-rail {
+  animation: rail-surge-a 2.3s ease-out 2s both;
+}
+
+.track-scene--roll-b .branch--b .branch-rail {
+  animation: rail-surge-b 2.3s ease-out 2s both;
 }
 
 @keyframes roll-a {
   0% {
     left: 4%;
     top: 50%;
-    transform: translate(-50%, -50%) rotate(0deg);
+    transform: translate(-50%, -50%) rotate(-1deg) scale(0.92);
   }
 
-  36% {
-    left: 41%;
+  12% {
+    left: 15%;
     top: 50%;
-    transform: translate(-50%, -50%) rotate(0deg);
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.98);
   }
 
-  70% {
-    left: 68%;
-    top: 33%;
-    transform: translate(-50%, -50%) rotate(-4deg);
+  31% {
+    left: 34%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.02);
+  }
+
+  42%,
+  51% {
+    left: 43%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.06);
+  }
+
+  59% {
+    left: 51%;
+    top: 47%;
+    transform: translate(-50%, -50%) rotate(-11deg) scale(1.15);
+  }
+
+  72% {
+    left: 67%;
+    top: 38%;
+    transform: translate(-50%, -50%) rotate(-7deg) scale(1.08);
+  }
+
+  87% {
+    left: 82%;
+    top: 30%;
+    transform: translate(-50%, -50%) rotate(-5deg) scale(1.02);
+  }
+
+  96% {
+    left: 93%;
+    top: 24%;
+    transform: translate(-50%, -50%) rotate(-8deg) scale(1.08);
+  }
+
+  98% {
+    left: 95%;
+    top: 23%;
+    transform: translate(-50%, -50%) rotate(-13deg) scale(1.14);
   }
 
   100% {
     left: 92%;
-    top: 21%;
-    transform: translate(-50%, -50%) rotate(-9deg);
+    top: 25%;
+    transform: translate(-50%, -50%) rotate(-6deg) scale(1);
   }
 }
 
@@ -1132,32 +1274,136 @@ input:focus-visible,
   0% {
     left: 4%;
     top: 50%;
-    transform: translate(-50%, -50%) rotate(0deg);
+    transform: translate(-50%, -50%) rotate(1deg) scale(0.92);
   }
 
-  36% {
-    left: 41%;
+  12% {
+    left: 15%;
     top: 50%;
-    transform: translate(-50%, -50%) rotate(0deg);
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.98);
   }
 
-  70% {
-    left: 68%;
-    top: 67%;
-    transform: translate(-50%, -50%) rotate(4deg);
+  31% {
+    left: 34%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.02);
+  }
+
+  42%,
+  51% {
+    left: 43%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.06);
+  }
+
+  59% {
+    left: 51%;
+    top: 53%;
+    transform: translate(-50%, -50%) rotate(11deg) scale(1.15);
+  }
+
+  72% {
+    left: 67%;
+    top: 62%;
+    transform: translate(-50%, -50%) rotate(7deg) scale(1.08);
+  }
+
+  87% {
+    left: 82%;
+    top: 70%;
+    transform: translate(-50%, -50%) rotate(5deg) scale(1.02);
+  }
+
+  96% {
+    left: 93%;
+    top: 76%;
+    transform: translate(-50%, -50%) rotate(8deg) scale(1.08);
+  }
+
+  98% {
+    left: 95%;
+    top: 77%;
+    transform: translate(-50%, -50%) rotate(13deg) scale(1.14);
   }
 
   100% {
     left: 92%;
-    top: 79%;
-    transform: translate(-50%, -50%) rotate(9deg);
+    top: 75%;
+    transform: translate(-50%, -50%) rotate(6deg) scale(1);
   }
 }
 
-/* The cards jolt as the train runs over them. */
+@keyframes wheel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes steam-puff {
+  0% {
+    opacity: 0.75;
+    transform: translate(0, 0) scale(0.85);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-9px, -12px) scale(1.35);
+  }
+}
+
+@keyframes track-rumble {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  14% {
+    transform: translateX(-8px) rotate(-0.2deg);
+  }
+
+  31% {
+    transform: translateX(7px) rotate(0.18deg);
+  }
+
+  48% {
+    transform: translateX(-5px) rotate(-0.12deg);
+  }
+
+  66% {
+    transform: translateX(4px) rotate(0.08deg);
+  }
+
+  82% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes rail-surge-a {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(47, 128, 198, 0));
+  }
+
+  35% {
+    filter: drop-shadow(0 0 10px rgba(47, 128, 198, 0.8));
+  }
+}
+
+@keyframes rail-surge-b {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(255, 122, 89, 0));
+  }
+
+  35% {
+    filter: drop-shadow(0 0 10px rgba(255, 122, 89, 0.8));
+  }
+}
+
+/* The cards jolt as the trolley reaches the end of the chosen branch. */
 .track-scene--roll-a .scene-track--a .scene-card,
 .track-scene--roll-b .scene-track--b .scene-card {
-  animation: thud 0.45s ease 1.25s both;
+  animation: thud 1.6s cubic-bezier(0.18, 0.75, 0.25, 1) 5.05s both;
 }
 
 @keyframes thud {
@@ -1166,12 +1412,28 @@ input:focus-visible,
     transform: translateY(0) rotate(0deg);
   }
 
-  40% {
-    transform: translateY(7px) rotate(-2.5deg) scale(0.97);
+  18% {
+    transform: translateY(14px) rotate(-3deg) scale(0.93);
   }
 
-  70% {
-    transform: translateY(-3px) rotate(1deg);
+  34% {
+    transform: translateY(-7px) rotate(2deg) scale(1.02);
+  }
+
+  51% {
+    transform: translateY(5px) rotate(-1.4deg) scale(0.98);
+  }
+
+  68% {
+    transform: translateY(-3px) rotate(0.8deg) scale(1.01);
+  }
+
+  84% {
+    transform: translateY(1px) rotate(-0.3deg);
+  }
+
+  100% {
+    transform: translateY(0) rotate(var(--rest-angle, 0deg)) scale(1);
   }
 }
 
@@ -1622,6 +1884,76 @@ input:focus-visible,
   line-height: 0.94;
 }
 
+.game-over {
+  gap: clamp(1rem, 2.4vw, 1.6rem);
+}
+
+.game-over__hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.8rem, 2.2vw, 1.5rem);
+  padding: clamp(1rem, 3vw, 1.8rem);
+  border: 3px solid var(--ink);
+  border-radius: 1.3rem;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(255, 185, 55, 0.34), transparent 16rem),
+    linear-gradient(120deg, #fff7df 0%, #ffffff 52%, #e8f4ff 100%);
+  box-shadow: var(--shadow-soft);
+}
+
+.game-over__hero--phone {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.game-over__trophy {
+  display: grid;
+  place-items: center;
+  width: clamp(3.5rem, 7vw, 5.4rem);
+  aspect-ratio: 1;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffe9ae, var(--gold));
+  box-shadow: 0 5px 0 rgba(34, 49, 79, 0.8);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+}
+
+.game-over__copy {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.game-over__copy .result__title {
+  font-size: clamp(2rem, 4.5vw, 3.8rem);
+  line-height: 0.98;
+}
+
+.game-over__goal {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.8rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 0.8rem;
+  background: #ffffff;
+  box-shadow: 0 3px 0 rgba(34, 49, 79, 0.8);
+}
+
+.game-over__goal strong {
+  font-family: var(--display);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.game-over__goal span {
+  color: var(--ink-soft);
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
 /* Podium ------------------------------------------------------------------------------------ */
 .podium {
   display: grid;
@@ -1634,13 +1966,36 @@ input:focus-visible,
   display: grid;
   justify-items: center;
   gap: 0.25rem;
+  padding: 0.8rem 0.55rem 0.65rem;
+  border: 2.5px solid var(--line);
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #ffffff, #f8fbff);
+  box-shadow: 0 5px 0 rgba(34, 49, 79, 0.12);
   text-align: center;
   min-width: 0;
+}
+
+.podium-step--winner {
+  border-color: #b78300;
+  background: linear-gradient(180deg, #fff8df, #ffedb3);
+  box-shadow: 0 6px 0 rgba(183, 131, 0, 0.24);
+  transform: translateY(-0.45rem);
 }
 
 .podium-medal {
   font-size: 1.7rem;
   line-height: 1;
+}
+
+.podium-crown {
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .podium-name {
@@ -1864,6 +2219,60 @@ input:focus-visible,
     width: min(52vw, 220px);
   }
 
+  .game-over__hero {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .game-over__goal {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .game-over__copy .result__title {
+    font-size: clamp(1.7rem, 8vw, 2.5rem);
+  }
+
+  .podium {
+    gap: 0.35rem;
+  }
+
+  .podium-step {
+    padding: 0.55rem 0.25rem;
+  }
+
+  .podium-step--winner {
+    transform: translateY(-0.2rem);
+  }
+
+  .podium-medal {
+    font-size: 1.35rem;
+  }
+
+  .podium-crown {
+    padding: 0.12rem 0.25rem;
+    font-size: 0.46rem;
+  }
+
+  .podium-name {
+    font-size: 0.72rem;
+  }
+
+  .podium-points {
+    font-size: 0.68rem;
+  }
+
+  .podium-block--1 {
+    height: 5rem;
+  }
+
+  .podium-block--2 {
+    height: 3.8rem;
+  }
+
+  .podium-block--3 {
+    height: 2.8rem;
+  }
+
   .room-panel__code {
     grid-template-columns: 1fr;
   }
@@ -1888,6 +2297,10 @@ input:focus-visible,
 
   .game-bar__meta {
     justify-content: flex-start;
+  }
+
+  .game-main--card-pick {
+    min-height: 0;
   }
 
   .phase-head {
@@ -1925,7 +2338,7 @@ input:focus-visible,
   }
 
   .trolley-sprite {
-    width: 48px;
+    width: 68px;
   }
 
   .result__actions .btn,

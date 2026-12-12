@@ -2292,10 +2292,10 @@ var BadDates;
     `;
     }
     /* Local pass-and-play ----------------------------------------------------- */
-    function renderScoreStrip(game, winnerId) {
+    function renderScoreStrip(game, winnerId, cardPick = false) {
         const activeId = winnerId === undefined ? BadDates.currentActor(game) : winnerId;
         return `
-      <div class="score-strip" aria-label="Scores">
+      <div class="score-strip${cardPick ? ' score-strip--card-pick' : ''}" aria-label="Scores">
         ${game.players
             .map((player) => `
               <div class="score${player.id === game.judge ? ' score--judge' : ''}${player.id === activeId ? ' score--active' : ''}${player.points >= game.goal ? ' score--winner' : ''}">
@@ -2308,7 +2308,7 @@ var BadDates;
       </div>
     `;
     }
-    function renderSteps(game) {
+    function renderSteps(game, cardPick = false) {
         const phases = [
             { id: 'build', label: 'Build' },
             { id: 'sabotage', label: 'Sabotage' },
@@ -2316,7 +2316,7 @@ var BadDates;
         ];
         const currentIndex = game.phase === 'result' ? phases.length : phases.findIndex((phase) => phase.id === game.phase);
         return `
-      <ol class="steps" aria-label="Round progress">
+      <ol class="steps${cardPick ? ' steps--card-pick' : ''}" aria-label="Round progress">
         ${phases
             .map((phase, index) => `
               <li class="step${index < currentIndex ? ' is-done' : ''}${index === currentIndex ? ' is-active' : ''}">
@@ -2329,8 +2329,9 @@ var BadDates;
     `;
     }
     function renderFrame(game, content, winnerId) {
+        const isCardPick = !game.handoff && (game.phase === 'build' || game.phase === 'sabotage');
         return `
-      <header class="game-bar">
+      <header class="game-bar${isCardPick ? ' game-bar--card-pick' : ''}">
         <button type="button" class="wordmark" data-action="quit" title="Return to setup">
           <span>Bad</span> Dates
         </button>
@@ -2340,10 +2341,10 @@ var BadDates;
           <span class="meta-pill">Goal <strong>${game.goal} pts</strong></span>
         </div>
       </header>
-      ${renderScoreStrip(game, winnerId)}
-      ${renderSteps(game)}
-      <div class="game-main">${content}</div>
-      <p class="game-foot">Pass the device after every turn. No peeking at the next player's hand.</p>
+      ${renderScoreStrip(game, winnerId, isCardPick)}
+      ${renderSteps(game, isCardPick)}
+      <div class="game-main${isCardPick ? ' game-main--card-pick' : ''}">${content}</div>
+      <p class="game-foot${isCardPick ? ' game-foot--card-pick' : ''}">Pass the device after every turn. No peeking at the next player's hand.</p>
     `;
     }
     function renderSetup() {
@@ -2794,6 +2795,7 @@ var BadDates;
     }
     function renderPhone(view) {
         let body;
+        const isPickingCards = view.yourTurn && (view.phase === 'build' || view.phase === 'sabotage');
         if (view.phase === 'lobby') {
             body = renderPhoneLobby(view);
         }
@@ -2810,19 +2812,19 @@ var BadDates;
             body = renderPhoneResult(view);
         }
         return `
-      <header class="game-bar">
+      <header class="game-bar${isPickingCards ? ' game-bar--card-pick' : ''}">
         <button type="button" class="wordmark" data-action="leave-room" title="Leave the room">
-          <span>Bad</span> Dates
+          ${isPickingCards ? '← Leave room' : '<span>Bad</span> Dates'}
         </button>
-        <div class="game-bar__meta">
+        ${isPickingCards ? '' : `<div class="game-bar__meta">
           <span class="meta-pill">Room <strong>${escapeHtml(state.joinCode)}</strong></span>
           <span class="meta-pill">Round <strong>${view.round}</strong></span>
           <span class="meta-pill">Goal <strong>${view.goal} pts</strong></span>
-        </div>
+        </div>`}
       </header>
-      ${renderPhoneScores(view)}
-      <div class="game-main">${body}</div>
-      <p class="game-foot">You are ${escapeHtml(view.you.name)} · Room ${escapeHtml(state.joinCode)}</p>
+      ${isPickingCards ? '' : renderPhoneScores(view)}
+      <div class="game-main${isPickingCards ? ' game-main--card-pick' : ''}">${body}</div>
+      ${isPickingCards ? '' : `<p class="game-foot">You are ${escapeHtml(view.you.name)} · Room ${escapeHtml(state.joinCode)}</p>`}
     `;
     }
     function renderPhoneScores(view) {

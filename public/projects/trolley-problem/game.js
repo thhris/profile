@@ -226,7 +226,7 @@ var Trolley;
         game.autoPickedIds = [];
         game.roundWinners = [];
         for (const playerId of teamA.concat(teamB)) {
-            game.goodOptions[playerId] = drawCards(game, 'good', 3);
+            game.goodOptions[playerId] = drawCards(game, 'good', 5);
         }
         game.phase = 'good';
     }
@@ -247,7 +247,7 @@ var Trolley;
     function teamMembers(game) {
         return game.teams.A.concat(game.teams.B);
     }
-    /** Each non-Conductor secretly picks one Good Card from their three options. */
+    /** Each non-Conductor secretly picks one Good Card from their five options. */
     function pickGood(game, playerId, cardId) {
         if (game.phase !== 'good' || typeof cardId !== 'string') {
             return false;
@@ -659,7 +659,12 @@ var Trolley;
     const PHONE_SESSION_KEY = 'trolley-phone';
     const EXPANSION_STORAGE_KEY = 'trolley-expansions';
     const MAX_PLAYERS = 10;
-    const RESULT_ADVANCE_MS = 5000;
+    const TROLLEY_ROLL_DELAY_MS = 150;
+    const TROLLEY_ROLL_MS = 5600;
+    const TROLLEY_CRASH_DELAY_MS = 5050;
+    const TROLLEY_CRASH_MS = 1600;
+    const RESULT_HOLD_MS = 5000;
+    const RESULT_ADVANCE_MS = Math.max(TROLLEY_ROLL_DELAY_MS + TROLLEY_ROLL_MS, TROLLEY_CRASH_DELAY_MS + TROLLEY_CRASH_MS) + RESULT_HOLD_MS;
     let resultTimer = null;
     function readSavedExpansions() {
         try {
@@ -816,7 +821,8 @@ var Trolley;
       <div class="shell home-shell">
         <header class="hero">
           <p class="hero__eyebrow"><span class="pulse-dot"></span> Party game</p>
-          <h1 class="hero__title" id="home-title"><span>Train</span> of Consequences</h1>
+          <h1 class="hero__title" id="home-title"><span>Train</span> of Consequen<span class="hero__title-drip">ces</span></h1>
+          <div class="home-train" aria-hidden="true">${trolleySprite()}</div>
         </header>
 
         <section class="panel home-panel" aria-label="Game options">
@@ -1044,16 +1050,56 @@ var Trolley;
     }
     function trolleySprite() {
         return `
-      <svg viewBox="0 0 120 150" aria-hidden="true">
-        <path d="M60 8 V 30" stroke="#22314f" stroke-width="6" stroke-linecap="round"/>
-        <rect x="8" y="30" width="104" height="88" rx="16" fill="#ffd66b" stroke="#22314f" stroke-width="6"/>
-        <rect x="24" y="46" width="30" height="26" rx="6" fill="#bfe3ff" stroke="#22314f" stroke-width="5"/>
-        <rect x="66" y="46" width="30" height="26" rx="6" fill="#bfe3ff" stroke="#22314f" stroke-width="5"/>
-        <rect x="24" y="84" width="72" height="11" rx="5.5" fill="#e0455e"/>
-        <circle cx="36" cy="124" r="13" fill="#22314f"/>
-        <circle cx="84" cy="124" r="13" fill="#22314f"/>
-        <circle cx="36" cy="124" r="5" fill="#fff"/>
-        <circle cx="84" cy="124" r="5" fill="#fff"/>
+      <svg viewBox="0 0 190 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="trainBoiler" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe89a"/>
+            <stop offset="1" stop-color="#f4ad35"/>
+          </linearGradient>
+          <linearGradient id="trainCab" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffdc70"/>
+            <stop offset="1" stop-color="#ef9a2c"/>
+          </linearGradient>
+        </defs>
+        <g class="steam-cloud" fill="#dbeeff">
+          <circle cx="18" cy="23" r="10" opacity=".6"/>
+          <circle cx="30" cy="16" r="12" opacity=".75"/>
+          <circle cx="44" cy="22" r="9" opacity=".55"/>
+        </g>
+        <path d="M24 82h132l20 12-10 10H30z" fill="#22314f"/>
+        <path d="M33 87h132l10 7H35z" fill="#e0455e"/>
+        <path d="M34 28h48v52H29V40q0-12 5-12Z" fill="url(#trainCab)" stroke="#22314f" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M29 26h58v9H27z" fill="#22314f"/>
+        <rect x="42" y="38" width="27" height="23" rx="4" fill="#bfe3ff" stroke="#22314f" stroke-width="4"/>
+        <path d="M48 38v23" stroke="#fff" stroke-width="2" opacity=".75"/>
+        <path d="M81 43q0-18 17-18h37q18 0 18 18v27H80z" fill="url(#trainBoiler)" stroke="#22314f" stroke-width="5"/>
+        <path d="M107 26V15h15l5 13" fill="#22314f" stroke="#22314f" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M103 18h18v6h-18z" fill="#e0455e" stroke="#22314f" stroke-width="3"/>
+        <path d="M82 48h68" stroke="#fff4cc" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+        <path d="M149 52h15q7 0 7 8v14h-22z" fill="#e0455e" stroke="#22314f" stroke-width="4"/>
+        <circle cx="160" cy="63" r="6" fill="#fff0a8" stroke="#22314f" stroke-width="3"/>
+        <path d="m169 75 14 8-7 8-15-6z" fill="#c7d3e2" stroke="#22314f" stroke-width="4" stroke-linejoin="round"/>
+        <g class="trolley-wheel" transform="translate(54 91)">
+          <circle r="15" fill="#22314f" stroke="#fff4cc" stroke-width="4"/>
+          <g class="trolley-wheel__spokes" stroke="#bfe3ff" stroke-width="3" stroke-linecap="round">
+            <path d="M0-9v18M-9 0h18M-6.4-6.4l12.8 12.8M6.4-6.4-6.4 6.4"/>
+          </g>
+          <circle r="4" fill="#ffd66b"/>
+        </g>
+        <g class="trolley-wheel" transform="translate(105 91)">
+          <circle r="15" fill="#22314f" stroke="#fff4cc" stroke-width="4"/>
+          <g class="trolley-wheel__spokes" stroke="#bfe3ff" stroke-width="3" stroke-linecap="round">
+            <path d="M0-9v18M-9 0h18M-6.4-6.4l12.8 12.8M6.4-6.4-6.4 6.4"/>
+          </g>
+          <circle r="4" fill="#ffd66b"/>
+        </g>
+        <g class="trolley-wheel" transform="translate(151 91)">
+          <circle r="15" fill="#22314f" stroke="#fff4cc" stroke-width="4"/>
+          <g class="trolley-wheel__spokes" stroke="#bfe3ff" stroke-width="3" stroke-linecap="round">
+            <path d="M0-9v18M-9 0h18M-6.4-6.4l12.8 12.8M6.4-6.4-6.4 6.4"/>
+          </g>
+          <circle r="4" fill="#ffd66b"/>
+        </g>
       </svg>
     `;
     }
@@ -1221,9 +1267,7 @@ var Trolley;
           <span class="point-badge">+1</span>
         </div>
 
-        <div class="result__actions">
-          <button type="button" class="btn btn--primary" data-action="host-next-round">Next round</button>
-        </div>
+        <p class="setup-panel__hint">Next round starts 5 seconds after the crossing finishes.</p>
         <p class="setup-panel__hint">Next up as Conductor: ${escapeHtml(playerName(game, game.players[(game.conductorPos + 1) % game.players.length].id))}.</p>
       </section>
     `;
@@ -1236,12 +1280,21 @@ var Trolley;
         const medals = ['🥇', '🥈', '🥉'];
         const podiumOrder = [2, 1, 3];
         return `
-      <section class="phase">
-        <p class="eyebrow">Game over</p>
-        <h2 class="phase-heading result__title" tabindex="-1">
-          ${champions.map((player) => escapeHtml(player.name)).join(' & ')} ${champions.length > 1 ? 'win' : 'wins'} the game! 👑
-        </h2>
-        <p class="lead">First to ${game.goal} points — shared glory for everyone who made it.</p>
+      <section class="phase game-over" aria-labelledby="game-over-title">
+        <div class="game-over__hero">
+          <span class="game-over__trophy" aria-hidden="true">🏆</span>
+          <div class="game-over__copy">
+            <p class="eyebrow">Game over · Final score</p>
+            <h2 class="phase-heading result__title" id="game-over-title" tabindex="-1">
+              ${champions.map((player) => escapeHtml(player.name)).join(' & ')} ${champions.length > 1 ? 'are the champions!' : 'is the champion!'}
+            </h2>
+            <p class="lead">A brilliant run to ${game.goal} points. Take a bow, everyone.</p>
+          </div>
+          <div class="game-over__goal">
+            <strong>${game.goal}</strong>
+            <span>points<br />to win</span>
+          </div>
+        </div>
 
         <div class="podium">
           ${podiumOrder
@@ -1249,8 +1302,9 @@ var Trolley;
             const player = podium[place - 1];
             const champion = player.points >= game.goal;
             return `
-                <div class="podium-step">
+                <div class="podium-step${champion ? ' podium-step--winner' : ''}">
                   <span class="podium-medal" aria-hidden="true">${medals[place - 1]}</span>
+                  ${champion ? '<span class="podium-crown">Champion</span>' : ''}
                   <span class="podium-name">${escapeHtml(player.name)}${champion ? ' 👑' : ''}</span>
                   <span class="podium-points">${player.points} pt${player.points === 1 ? '' : 's'}</span>
                   <div class="podium-block podium-block--${place}">${place}</div>
@@ -1264,8 +1318,8 @@ var Trolley;
             ? `
               <div class="standings">
                 <div class="standings__head">
-                  <h3>The rest of the train</h3>
-                  <span>First to ${game.goal} wins</span>
+                  <h3>Final standings</h3>
+                  <span>${rest.length} more player${rest.length === 1 ? '' : 's'}</span>
                 </div>
                 <ol class="standings__list">
                   ${rest
@@ -1415,6 +1469,9 @@ var Trolley;
     }
     function renderPhone(view) {
         let body;
+        const isPickingCard = view.role !== 'conductor' &&
+            ((view.phase === 'good' && !view.pickedGoodId) ||
+                (view.phase === 'bad' && !view.teamBadPickId));
         if (view.phase === 'lobby') {
             body = renderPhoneLobby(view);
         }
@@ -1434,18 +1491,18 @@ var Trolley;
             body = renderPhoneGameover(view);
         }
         return `
-      <header class="game-bar">
+      <header class="game-bar${isPickingCard ? ' game-bar--card-pick' : ''}">
         <button type="button" class="wordmark" data-action="leave-room" title="Leave the room">
-          <span>Train</span> of Consequences
+          ${isPickingCard ? '← Leave room' : '<span>Train</span> of Consequences'}
         </button>
-        <div class="game-bar__meta">
+        ${isPickingCard ? '' : `<div class="game-bar__meta">
           <span class="meta-pill">Room <strong>${escapeHtml(state.joinCode)}</strong></span>
           <span class="meta-pill">Round <strong>${view.round}</strong></span>
-        </div>
+        </div>`}
       </header>
-      ${renderPhoneScores(view)}
-      <div class="game-main">${body}</div>
-      <p class="game-foot">You are ${escapeHtml(view.you.name)} · Room ${escapeHtml(state.joinCode)}</p>
+      ${isPickingCard ? '' : renderPhoneScores(view)}
+      <div class="game-main${isPickingCard ? ' game-main--card-pick' : ''}">${body}</div>
+      ${isPickingCard ? '' : `<p class="game-foot">You are ${escapeHtml(view.you.name)} · Room ${escapeHtml(state.joinCode)}</p>`}
     `;
     }
     function renderPhoneScores(view) {
@@ -1520,7 +1577,6 @@ var Trolley;
             <p class="lead">It goes on your own team's track. The Conductor is watching…</p>
           </div>
         </div>
-        ${renderTeamTags(view)}
         <div class="card-grid card-grid--good">
           ${view.options.map((card) => renderCardButton(card, 'pick-good', false)).join('')}
         </div>
@@ -1555,7 +1611,6 @@ var Trolley;
             <p class="lead">Agree out loud with your team — <strong>the first tap wins</strong> and locks it in.</p>
           </div>
         </div>
-        ${renderTeamTags(view)}
         ${waitingNote}
         <div class="card-grid card-grid--bad">
           ${view.badPool.map((card) => renderCardButton(card, 'pick-bad', false)).join('')}
@@ -1641,12 +1696,17 @@ var Trolley;
         const winners = view.players.filter((player) => player.points >= view.goal);
         const iWon = winners.some((player) => player.id === view.you.id);
         return `
-      <section class="phase">
-        <p class="eyebrow">Game over</p>
-        <h2 class="phase-heading result__title" tabindex="-1">
-          ${iWon ? 'You win! 🎉' : `${winners.map((player) => escapeHtml(player.name)).join(' & ')} ${winners.length > 1 ? 'win' : 'wins'}!`}
-        </h2>
-        <p class="lead">First to ${view.goal} points. The host can run it back with the same crew.</p>
+      <section class="phase game-over" aria-labelledby="game-over-title">
+        <div class="game-over__hero game-over__hero--phone">
+          <span class="game-over__trophy" aria-hidden="true">🏆</span>
+          <div class="game-over__copy">
+            <p class="eyebrow">${iWon ? 'You did it!' : 'Game over · Final score'}</p>
+            <h2 class="phase-heading result__title" id="game-over-title" tabindex="-1">
+              ${iWon ? 'You are the champion!' : `${winners.map((player) => escapeHtml(player.name)).join(' & ')} ${winners.length > 1 ? 'are the champions!' : 'is the champion!'}`}
+            </h2>
+            <p class="lead">First to ${view.goal} points. What a ride!</p>
+          </div>
+        </div>
 
         <div class="standings">
           <div class="standings__head">
@@ -1840,9 +1900,8 @@ var Trolley;
         renderApp();
         scheduleResultAdvance();
     }
-    /** After the trolley crosses, the next round deals itself 5 seconds later —
-     * no indicator on screen. The timeout lives in the UI layer so the advance
-     * always broadcasts to every device. */
+    /** Keep the result visible through the crash, then hold it for five seconds.
+     * Timing mirrors the CSS crossing and impact animations. */
     function scheduleResultAdvance() {
         if (resultTimer !== null) {
             clearTimeout(resultTimer);
@@ -2110,16 +2169,6 @@ var Trolley;
                 return;
             }
             setExpansions(next);
-            return;
-        }
-        if (action === 'host-next-round') {
-            const game = state.game;
-            if (game && Trolley.nextRound(game)) {
-                state.revision += 1;
-                broadcastViews();
-                renderApp();
-                focusHeading();
-            }
             return;
         }
         if (action === 'host-again') {

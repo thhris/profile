@@ -154,7 +154,7 @@ namespace Trolley {
     game.roundWinners = [];
 
     for (const playerId of teamA.concat(teamB)) {
-      game.goodOptions[playerId] = drawCards(game, 'good', 3);
+      game.goodOptions[playerId] = drawCards(game, 'good', 5);
     }
 
     game.phase = 'good';
@@ -180,7 +180,7 @@ namespace Trolley {
     return game.teams.A.concat(game.teams.B);
   }
 
-  /** Each non-Conductor secretly picks one Good Card from their three options. */
+  /** Each non-Conductor secretly picks one Good Card from their five options. */
   export function pickGood(game: Game, playerId: number, cardId: unknown): boolean {
     if (game.phase !== 'good' || typeof cardId !== 'string') {
       return false;

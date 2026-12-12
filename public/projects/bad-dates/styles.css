@@ -1729,6 +1729,23 @@ input:focus-visible,
     justify-content: flex-start;
   }
 
+  .game-bar--card-pick {
+    align-items: center;
+    flex-direction: row;
+    padding-bottom: 0.35rem;
+  }
+
+  .game-bar--card-pick .game-bar__meta,
+  .score-strip--card-pick,
+  .steps--card-pick,
+  .game-foot--card-pick {
+    display: none;
+  }
+
+  .game-main--card-pick {
+    min-height: 0;
+  }
+
   .phase-head {
     flex-direction: column;
     gap: 0.8rem;
