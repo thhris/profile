@@ -813,41 +813,31 @@ var Trolley;
     /* Home -------------------------------------------------------------------- */
     function renderHome() {
         return `
-      <div class="shell">
+      <div class="shell home-shell">
         <header class="hero">
-          <div class="conductor-sprite" aria-hidden="true">${conductorSprite()}</div>
-          <p class="hero__eyebrow"><span class="pulse-dot"></span> The trolley problem party game</p>
+          <p class="hero__eyebrow"><span class="pulse-dot"></span> Party game</p>
           <h1 class="hero__title" id="home-title"><span>Train</span> of Consequences</h1>
-          <p class="hero__subtitle">The party game</p>
-          <p class="hero__blurb">One screen, two tracks, and a Conductor with a hard choice. Build the track worth saving — and sabotage the other one.</p>
         </header>
 
-        <section class="panel home-panel" aria-labelledby="how-title">
-          <p class="eyebrow">Pick how to play</p>
-          <h2 id="how-title">This screen is the trolley. Phones are the teams.</h2>
-          <ol class="home-rules">
-            <li><strong>Everyone joins</strong> with the room code on their phone.</li>
-            <li><strong>Build your track</strong> — each player secretly plays one Good Card.</li>
-            <li><strong>Sabotage the other track</strong> — each team agrees on one Bad Card.</li>
-            <li><strong>The Conductor chooses</strong> — everyone on that track's team scores a point.</li>
-            <li><strong>First to 6 points</strong> wins the game.</li>
-          </ol>
-
-          <div class="mode-grid">
-            <button type="button" class="mode-card" data-action="host-open">
-              <span class="mode-card__copy">
-                <strong>Host a room</strong>
-                <span>Open a room on this screen — a TV or laptop works great. 3–10 players join from their phones.</span>
-              </span>
-              <span class="mode-card__arrow" aria-hidden="true">→</span>
-            </button>
-            <button type="button" class="mode-card" data-action="join-open">
-              <span class="mode-card__copy">
-                <strong>Join with a code</strong>
-                <span>Enter the room code from the big screen to play from your phone.</span>
-              </span>
-              <span class="mode-card__arrow" aria-hidden="true">→</span>
-            </button>
+        <section class="panel home-panel" aria-label="Game options">
+          <div class="home-panel__choices">
+            <div class="conductor-sprite" aria-hidden="true">${conductorSprite()}</div>
+            <div class="mode-grid">
+              <button type="button" class="mode-card" data-action="host-open">
+                <span class="mode-card__copy">
+                  <strong>Host a room</strong>
+                  <span>Best on a TV or computer — 3–10 players</span>
+                </span>
+                <span class="mode-card__arrow" aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="mode-card" data-action="join-open">
+                <span class="mode-card__copy">
+                  <strong>Join with a code</strong>
+                  <span>Use the code shown on the main screen</span>
+                </span>
+                <span class="mode-card__arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
           </div>
 
           ${state.netError ? `<p class="notice" role="status">${escapeHtml(state.netError)}</p>` : ''}
@@ -929,9 +919,7 @@ var Trolley;
           <div class="room-panel__code">
             <p class="eyebrow" id="room-title">Room code</p>
             <p class="room-code" aria-live="polite">${state.hostReady ? state.hostCode : '····'}</p>
-            <p class="join-url">On a phone, visit<br /><strong>${escapeHtml(shortUrl(url))}</strong></p>
             ${qr ? `<div class="qr-box" aria-hidden="true">${qr}</div>` : ''}
-            <p class="muted">…or scan this from the couch.</p>
           </div>
 
           <div class="room-panel__lobby">
@@ -941,47 +929,35 @@ var Trolley;
                 .map((entry) => `<span class="player-chip${entry.online ? '' : ' is-offline'}">${escapeHtml(entry.name)}</span>`)
                 .join('')}</div>`
             : '<p class="muted">No one yet — phones join here the moment they enter the code.</p>'}
-            <p class="expansions-panel__hint">Need at least 3 players to start, up to 10. 4+ is the sweet spot.</p>
           </div>
         </section>
 
-        <section class="panel expansions-panel" aria-labelledby="packs-title">
-          <div class="expansions-panel__head">
-            <div>
-              <p class="eyebrow" id="packs-title">Card packs</p>
-              <h2>Build the deck</h2>
-              <p class="expansions-panel__summary" aria-live="polite">
-                <strong>${catalog.good.length}</strong> good ·
-                <strong>${catalog.bad.length}</strong> bad cards in the deck
-              </p>
+        <div class="host-settings-grid">
+          <section class="panel expansions-panel" aria-labelledby="packs-title">
+            <div class="expansions-panel__head">
+              <div>
+                <p class="eyebrow" id="packs-title">Card packs</p>
+                <h2>Build the deck</h2>
+                <p class="expansions-panel__summary" aria-live="polite">
+                  <strong>${catalog.good.length}</strong> good ·
+                  <strong>${catalog.bad.length}</strong> bad cards
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div class="expansion-grid">${renderExpansionToggles()}</div>
+            <div class="expansion-grid">${renderExpansionToggles()}</div>
 
-          <p class="expansions-panel__hint${packsReady ? '' : ' is-warning'}">
-            ${packsReady
-            ? 'Every switched-on pack is shuffled into the deck. Fresh cards every round.'
-            : 'Switch on at least one pack so the deck has cards.'}
-          </p>
-        </section>
+            ${packsReady ? '' : '<p class="expansions-panel__hint is-warning">Switch on at least one pack.</p>'}
+          </section>
 
-        <div class="setup__grid">
           <section class="panel setup-panel">
             <div class="setup-panel__head">
               <div>
-                <p class="eyebrow">The rules</p>
-                <h2>How a round works</h2>
+                <p class="eyebrow">Ready to play</p>
+                <h2>Start the game</h2>
               </div>
               <span class="player-count-label">${online.length} players</span>
             </div>
-            <ol class="rules-list">
-              <li><span>1</span><p><strong>Teams are drawn.</strong> Everyone but the Conductor is split at random into Team A and Team B.</p></li>
-              <li><span>2</span><p><strong>Good cards.</strong> Each player secretly plays one Good Card on their own track.</p></li>
-              <li><span>3</span><p><strong>Bad cards.</strong> Each team agrees on one Bad Card — laid on the <em>other</em> team's track.</p></li>
-              <li><span>4</span><p><strong>The Conductor chooses.</strong> Track A or Track B — everyone on it scores a point. The Conductor sits out scoring.</p></li>
-              <li><span>5</span><p><strong>First to 6 points wins.</strong> The Conductor role rotates every round.</p></li>
-            </ol>
             <button
               type="button"
               class="btn btn--primary btn--wide"
@@ -1084,17 +1060,7 @@ var Trolley;
     /** The Conductor — cap, moustache, brass buttons. */
     function conductorSprite() {
         return `
-      <svg viewBox="0 0 120 150" aria-hidden="true">
-        <path d="M34 36 Q 60 12 86 36 L 88 44 L 32 44 Z" fill="#2f80c6" stroke="#22314f" stroke-width="5" stroke-linejoin="round"/>
-        <rect x="26" y="42" width="68" height="11" rx="5.5" fill="#22314f"/>
-        <circle cx="60" cy="72" r="27" fill="#ffdfc2" stroke="#22314f" stroke-width="5"/>
-        <circle cx="50" cy="68" r="4" fill="#22314f"/>
-        <circle cx="70" cy="68" r="4" fill="#22314f"/>
-        <path d="M44 82 Q 60 92 76 82 Q 69 96 60 90 Q 51 96 44 82 Z" fill="#6b4f3a" stroke="#22314f" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M26 148 v-32 q0 -20 34 -20 q34 0 34 20 v32 Z" fill="#2f80c6" stroke="#22314f" stroke-width="5" stroke-linejoin="round"/>
-        <circle cx="60" cy="112" r="4.5" fill="#ffd66b" stroke="#22314f" stroke-width="3"/>
-        <circle cx="60" cy="128" r="4.5" fill="#ffd66b" stroke="#22314f" stroke-width="3"/>
-      </svg>
+      <img src="./conductor-icon.png" alt="" aria-hidden="true" />
     `;
     }
     /** The TV centrepiece: a "-<" junction — the trolley comes in from the left,
@@ -1429,7 +1395,7 @@ var Trolley;
       </article>
     `;
     }
-    function renderTrackList(track, label) {
+    function renderTrackList(track, label, canChoose = false) {
         return `
       <div class="track-column track-column--${label.toLowerCase()}">
         <header class="track-column__head">
@@ -1441,6 +1407,9 @@ var Trolley;
             : '<p class="muted">No cards yet…</p>'}
           ${track.badRevealed && track.bad ? renderTrackCard(track.bad, 'bad') : ''}
         </div>
+        ${canChoose
+            ? `<button type="button" class="btn btn--primary track-column__choose track-column__choose--${label.toLowerCase()}" data-action="choose-track" data-track="${label}">Choose Track ${label}<span aria-hidden="true">→</span></button>`
+            : ''}
       </div>
     `;
     }
@@ -1604,13 +1573,9 @@ var Trolley;
             <p class="lead">Whichever track you pick — everyone on that team scores a point.</p>
           </div>
         </div>
-        <div class="track-grid track-grid--phone">
-          ${renderTrackList(view.tracks.A, 'A')}
-          ${renderTrackList(view.tracks.B, 'B')}
-        </div>
-        <div class="track-buttons">
-          <button type="button" class="btn btn--primary" data-action="choose-track" data-track="A">🅰️ Track A</button>
-          <button type="button" class="btn btn--primary" data-action="choose-track" data-track="B">🅱️ Track B</button>
+        <div class="track-grid track-grid--phone track-grid--choice">
+          ${renderTrackList(view.tracks.A, 'A', true)}
+          ${renderTrackList(view.tracks.B, 'B', true)}
         </div>
       </section>
     `;

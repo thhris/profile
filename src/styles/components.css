@@ -189,6 +189,12 @@
   stroke-linejoin: round;
 }
 
+.games-menu-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .games-menu-icon--dates {
   background: linear-gradient(145deg, #f2600f, #b3122f);
   box-shadow: 0 8px 18px -10px rgba(179, 18, 47, 0.65);
@@ -197,6 +203,13 @@
 .games-menu-icon--fighter {
   background: linear-gradient(145deg, #ffb02e, #d8431a);
   box-shadow: 0 8px 18px -10px rgba(216, 67, 26, 0.6);
+}
+
+.games-menu-icon--trolley {
+  overflow: hidden;
+  padding: 0.12rem;
+  background: linear-gradient(145deg, #153e70, #07182e);
+  box-shadow: 0 8px 18px -10px rgba(7, 24, 46, 0.75);
 }
 
 .games-menu-copy {

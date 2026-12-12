@@ -79,13 +79,13 @@ input:focus-visible,
 }
 
 .screen {
-  width: min(100%, 1180px);
+  width: min(100%, 1280px);
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: clamp(1rem, 3vw, 2.4rem);
-  padding-top: max(clamp(1rem, 3vw, 2.4rem), env(safe-area-inset-top));
-  padding-bottom: max(clamp(1rem, 3vw, 2.4rem), env(safe-area-inset-bottom));
+  padding: clamp(0.85rem, 2.2vw, 1.8rem);
+  padding-top: max(clamp(0.85rem, 2.2vw, 1.8rem), env(safe-area-inset-top));
+  padding-bottom: max(clamp(0.85rem, 2.2vw, 1.8rem), env(safe-area-inset-bottom));
 }
 
 .screen:focus {
@@ -99,8 +99,8 @@ input:focus-visible,
 
 .shell {
   display: grid;
-  gap: clamp(1.5rem, 4vw, 2.6rem);
-  padding-bottom: 2rem;
+  gap: clamp(1rem, 2.5vw, 1.8rem);
+  padding-bottom: 1rem;
 }
 
 .eyebrow {
@@ -181,7 +181,7 @@ input:focus-visible,
   display: grid;
   justify-items: center;
   gap: 0.5rem;
-  padding: clamp(1.6rem, 4vw, 3.2rem) 0 0;
+  padding: clamp(0.8rem, 2vw, 1.6rem) 0 0;
   text-align: center;
 }
 
@@ -207,7 +207,8 @@ input:focus-visible,
   filter: drop-shadow(0 5px 0 rgba(34, 49, 79, 0.22));
 }
 
-.conductor-sprite svg {
+.conductor-sprite svg,
+.conductor-sprite img {
   display: block;
   width: 100%;
   height: auto;
@@ -222,10 +223,10 @@ input:focus-visible,
 
 .hero__title {
   font-family: var(--display);
-  font-size: clamp(3.2rem, 10vw, 7rem);
+  font-size: clamp(3rem, 8vw, 6.4rem);
   font-weight: 700;
   letter-spacing: -0.04em;
-  line-height: 0.94;
+  line-height: 0.9;
   color: var(--ink);
 }
 
@@ -268,13 +269,6 @@ input:focus-visible,
   padding: clamp(1.4rem, 3.5vw, 2.4rem);
 }
 
-.home-panel h2 {
-  font-family: var(--display);
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-}
-
 .home-rules {
   display: grid;
   gap: 0.45rem;
@@ -302,6 +296,22 @@ input:focus-visible,
   display: grid;
   gap: 0.8rem;
   margin-top: 0.4rem;
+}
+
+.home-panel__choices {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.75fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.2rem);
+}
+
+.home-panel__choices .conductor-sprite {
+  width: clamp(180px, 24vw, 300px);
+  justify-self: center;
+}
+
+.home-panel__choices .mode-grid {
+  margin-top: 0;
 }
 
 .mode-card {
@@ -513,7 +523,7 @@ input:focus-visible,
 /* Room / lobby -------------------------------------------------------------------- */
 .room-panel {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   gap: 1.4rem;
   padding: clamp(1.3rem, 3vw, 2rem);
 }
@@ -521,14 +531,15 @@ input:focus-visible,
 .room-panel__code {
   display: grid;
   justify-items: start;
-  gap: 0.55rem;
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  align-content: center;
 }
 
 .room-code {
   color: var(--ink);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: clamp(2.6rem, 7vw, 4.6rem);
+  font-size: clamp(3rem, 5.5vw, 5.2rem);
   font-weight: 800;
   letter-spacing: 0.14em;
   line-height: 1;
@@ -551,7 +562,8 @@ input:focus-visible,
 }
 
 .qr-box {
-  width: min(10.5rem, 42vw);
+  width: min(16rem, 100%);
+  justify-self: start;
   padding: 0.55rem;
   border: 3px solid var(--ink);
   border-radius: 0.8rem;
@@ -730,6 +742,13 @@ input:focus-visible,
 .setup__grid {
   display: grid;
   gap: 1rem;
+}
+
+.host-settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(15rem, 0.55fr);
+  gap: 1rem;
+  align-items: stretch;
 }
 
 .setup-panel {
@@ -1222,15 +1241,21 @@ input:focus-visible,
   font-size: 0.8rem;
 }
 
-.track-buttons {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
-  margin-top: 0.4rem;
+.track-column__choose {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.35rem;
+  padding: 0.65rem 0.9rem;
 }
 
-.track-buttons .btn--primary {
-  background: var(--blue);
+.track-column__choose--a {
+  background: var(--team-a);
+}
+
+.track-column__choose--b {
+  background: #d4552f;
 }
 
 /* Cards ---------------------------------------------------------------------------------- */
@@ -1451,7 +1476,8 @@ input:focus-visible,
   width: clamp(48px, 6vw, 68px);
 }
 
-.verdict-banner__sprite svg {
+.verdict-banner__sprite svg,
+.verdict-banner__sprite img {
   display: block;
   width: 100%;
   height: auto;
@@ -1794,8 +1820,33 @@ input:focus-visible,
 }
 
 /* Responsive ---------------------------------------------------------------------------------------- */
+@media (min-width: 901px) {
+  .home-shell {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    min-height: calc(100dvh - 3.6rem);
+  }
+
+  .home-shell .hero {
+    padding: 0;
+  }
+
+  .home-shell .hero__title {
+    font-size: clamp(3.8rem, 7vw, 6rem);
+  }
+
+  .home-panel {
+    width: min(100%, 980px);
+    margin: 0 auto;
+  }
+}
+
 @media (max-width: 900px) {
   .room-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .host-settings-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1805,6 +1856,31 @@ input:focus-visible,
 }
 
 @media (max-width: 700px) {
+  .home-panel__choices {
+    grid-template-columns: 1fr;
+  }
+
+  .home-panel__choices .conductor-sprite {
+    width: min(52vw, 220px);
+  }
+
+  .room-panel__code {
+    grid-template-columns: 1fr;
+  }
+
+  .room-panel__code .eyebrow {
+    grid-column: auto;
+  }
+
+  .room-code {
+    font-size: clamp(2.8rem, 15vw, 4.2rem);
+  }
+
+  .qr-box {
+    width: min(14rem, 80vw);
+    justify-self: start;
+  }
+
   .game-bar {
     align-items: start;
     flex-direction: column;
@@ -1850,10 +1926,6 @@ input:focus-visible,
 
   .trolley-sprite {
     width: 48px;
-  }
-
-  .track-buttons {
-    grid-template-columns: 1fr;
   }
 
   .result__actions .btn,

@@ -43,13 +43,11 @@ const gameIcons = {
     </svg>
   ),
   trolley: (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M9.5 4.5 12 2.5l2.5 2" />
-      <rect x="5" y="4.5" width="14" height="11" rx="2" />
-      <path d="M5 10.5h14" />
-      <circle cx="9" cy="18.6" r="1.4" />
-      <circle cx="15" cy="18.6" r="1.4" />
-    </svg>
+    <img
+      src={`${process.env.PUBLIC_URL || ''}/projects/trolley-problem/conductor-icon.png`}
+      alt=""
+      aria-hidden="true"
+    />
   ),
 };
 
