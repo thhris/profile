@@ -22,8 +22,8 @@ const games = [
   },
   {
     href: `${process.env.PUBLIC_URL || ''}/projects/trolley-problem/`,
-    title: 'Trolley Problem',
-    desc: 'Party game of hard choices',
+    title: 'Train of Consequences',
+    desc: 'Trolley problem party game',
     icon: 'trolley',
   },
 ];

@@ -87,9 +87,9 @@ Geekier Pack, Convention Pack, Storybook Pack, Holiday Pack, Steamy Pack, Dark
 Secrets, Darker Secrets, and the Crowdfunded Pack. The deck is built from
 whichever switches are on, and the selection is remembered in `localStorage`.
 
-### Trolley Problem — The Party Game
+### Train of Consequences — The Party Game
 
-A second standalone game in `public/projects/trolley-problem/`, built on the
+A second standalone game (the trolley problem) in `public/projects/trolley-problem/`, built on the
 same structure (source in `games/trolley/src/`, compiled to
 `public/projects/trolley-problem/game.js` by `npm run build:game`).
 

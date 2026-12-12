@@ -3,7 +3,7 @@
   --bg-tint: #f2f9ff;
   --panel: #ffffff;
   --ink: #22314f;
-  --ink-soft: #3d4d70;
+  --ink-soft: #2c3a5c;
   --blue: #58aef5;
   --blue-deep: #2f80c6;
   --blue-soft: #e3f1fe;
@@ -199,6 +199,18 @@ input:focus-visible,
   letter-spacing: 0.14em;
   text-transform: uppercase;
   box-shadow: 0 4px 0 rgba(34, 49, 79, 0.9);
+}
+
+.conductor-sprite {
+  width: clamp(88px, 10vw, 132px);
+  margin-bottom: 0.2rem;
+  filter: drop-shadow(0 5px 0 rgba(34, 49, 79, 0.22));
+}
+
+.conductor-sprite svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .pulse-dot {
@@ -1047,6 +1059,8 @@ input:focus-visible,
   width: clamp(64px, 9vw, 116px);
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 5px 0 rgba(34, 49, 79, 0.25));
+  z-index: 30;
+  pointer-events: none;
 }
 
 .trolley-sprite svg {
@@ -1055,52 +1069,90 @@ input:focus-visible,
   height: auto;
 }
 
-/* The trolley crosses: along the stem, then down the chosen branch. */
+.scene-card {
+  position: relative;
+  z-index: 1;
+}
+
+/* The trolley crosses: along the stem, through the card stack on the chosen branch. */
 .track-scene--roll-a .trolley-sprite {
-  animation: roll-a 1.9s cubic-bezier(0.55, 0, 0.35, 1) 0.2s both;
+  animation: roll-a 2s cubic-bezier(0.55, 0, 0.35, 1) 0.15s both;
 }
 
 .track-scene--roll-b .trolley-sprite {
-  animation: roll-b 1.9s cubic-bezier(0.55, 0, 0.35, 1) 0.2s both;
+  animation: roll-b 2s cubic-bezier(0.55, 0, 0.35, 1) 0.15s both;
 }
 
 @keyframes roll-a {
   0% {
-    left: 6%;
+    left: 4%;
     top: 50%;
     transform: translate(-50%, -50%) rotate(0deg);
   }
 
-  38% {
-    left: 42%;
+  36% {
+    left: 41%;
     top: 50%;
     transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  70% {
+    left: 68%;
+    top: 33%;
+    transform: translate(-50%, -50%) rotate(-4deg);
   }
 
   100% {
-    left: 86%;
-    top: 22%;
-    transform: translate(-50%, -50%) rotate(-8deg);
+    left: 92%;
+    top: 21%;
+    transform: translate(-50%, -50%) rotate(-9deg);
   }
 }
 
 @keyframes roll-b {
   0% {
-    left: 6%;
+    left: 4%;
     top: 50%;
     transform: translate(-50%, -50%) rotate(0deg);
   }
 
-  38% {
-    left: 42%;
+  36% {
+    left: 41%;
     top: 50%;
     transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  70% {
+    left: 68%;
+    top: 67%;
+    transform: translate(-50%, -50%) rotate(4deg);
   }
 
   100% {
-    left: 86%;
-    top: 78%;
-    transform: translate(-50%, -50%) rotate(8deg);
+    left: 92%;
+    top: 79%;
+    transform: translate(-50%, -50%) rotate(9deg);
+  }
+}
+
+/* The cards jolt as the train runs over them. */
+.track-scene--roll-a .scene-track--a .scene-card,
+.track-scene--roll-b .scene-track--b .scene-card {
+  animation: thud 0.45s ease 1.25s both;
+}
+
+@keyframes thud {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  40% {
+    transform: translateY(7px) rotate(-2.5deg) scale(0.97);
+  }
+
+  70% {
+    transform: translateY(-3px) rotate(1deg);
   }
 }
 
@@ -1376,15 +1428,52 @@ input:focus-visible,
 .verdict-banner {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.9rem 1rem;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
   border: 3px solid var(--ink);
-  border-radius: 0.9rem;
-  background: #fff6df;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #e3f1fe 0%, #fff6df 48%, #ffece4 100%);
   color: var(--ink);
   font-size: 0.9rem;
-  font-weight: 700;
   box-shadow: 0 5px 0 rgba(34, 49, 79, 0.85);
+}
+
+.verdict-banner--a {
+  background: linear-gradient(90deg, #d5ebff 0%, #fff6df 100%);
+}
+
+.verdict-banner--b {
+  background: linear-gradient(90deg, #ffece4 0%, #fff6df 100%);
+}
+
+.verdict-banner__sprite {
+  flex: none;
+  width: clamp(48px, 6vw, 68px);
+}
+
+.verdict-banner__sprite svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.verdict-banner__copy {
+  display: grid;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.verdict-banner__copy strong {
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.verdict-banner__copy p {
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 600;
 }
 
 .point-badge {
@@ -1505,6 +1594,71 @@ input:focus-visible,
   font-size: clamp(2rem, 5.8vw, 4rem);
   letter-spacing: -0.05em;
   line-height: 0.94;
+}
+
+/* Podium ------------------------------------------------------------------------------------ */
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.9rem;
+}
+
+.podium-step {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  text-align: center;
+  min-width: 0;
+}
+
+.podium-medal {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.podium-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium-points {
+  color: var(--blue-deep);
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.podium-block {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 0.8rem 0.8rem 0 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 rgba(34, 49, 79, 0.85);
+}
+
+.podium-block--1 {
+  height: 7rem;
+  background: linear-gradient(180deg, #ffe9ae, var(--gold));
+}
+
+.podium-block--2 {
+  height: 4.8rem;
+  background: linear-gradient(180deg, #eaf5ff, #bfe3ff);
+}
+
+.podium-block--3 {
+  height: 3.4rem;
+  background: linear-gradient(180deg, #ffece4, #ffc9b5);
 }
 
 .result__actions {

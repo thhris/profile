@@ -659,6 +659,8 @@ var Trolley;
     const PHONE_SESSION_KEY = 'trolley-phone';
     const EXPANSION_STORAGE_KEY = 'trolley-expansions';
     const MAX_PLAYERS = 10;
+    const RESULT_ADVANCE_MS = 5000;
+    let resultTimer = null;
     function readSavedExpansions() {
         try {
             const saved = window.localStorage.getItem(EXPANSION_STORAGE_KEY);
@@ -813,8 +815,9 @@ var Trolley;
         return `
       <div class="shell">
         <header class="hero">
-          <p class="hero__eyebrow"><span class="pulse-dot"></span> A party game of impossible choices</p>
-          <h1 class="hero__title" id="home-title"><span>Trolley</span> Problem</h1>
+          <div class="conductor-sprite" aria-hidden="true">${conductorSprite()}</div>
+          <p class="hero__eyebrow"><span class="pulse-dot"></span> The trolley problem party game</p>
+          <h1 class="hero__title" id="home-title"><span>Train</span> of Consequences</h1>
           <p class="hero__subtitle">The party game</p>
           <p class="hero__blurb">One screen, two tracks, and a Conductor with a hard choice. Build the track worth saving — and sabotage the other one.</p>
         </header>
@@ -913,7 +916,7 @@ var Trolley;
       <div class="shell">
         <header class="game-bar">
           <button type="button" class="wordmark" data-action="go-home" title="Back to all modes">
-            <span>Trolley</span> Problem
+            <span>Train</span> of Consequences
           </button>
           <div class="game-bar__meta">
             <span class="net-pill${state.hostReady ? ' is-on' : ''}">${state.hostReady ? 'Room open' : 'Opening room…'}</span>
@@ -1005,7 +1008,7 @@ var Trolley;
         return `
       <header class="game-bar">
         <button type="button" class="wordmark" data-action="host-quit" title="End the game">
-          <span>Trolley</span> Problem
+          <span>Train</span> of Consequences
         </button>
         <div class="game-bar__meta">
           <span class="meta-pill">Room <strong>${escapeHtml(state.hostCode)}</strong></span>
@@ -1075,6 +1078,22 @@ var Trolley;
         <circle cx="84" cy="124" r="13" fill="#22314f"/>
         <circle cx="36" cy="124" r="5" fill="#fff"/>
         <circle cx="84" cy="124" r="5" fill="#fff"/>
+      </svg>
+    `;
+    }
+    /** The Conductor — cap, moustache, brass buttons. */
+    function conductorSprite() {
+        return `
+      <svg viewBox="0 0 120 150" aria-hidden="true">
+        <path d="M34 36 Q 60 12 86 36 L 88 44 L 32 44 Z" fill="#2f80c6" stroke="#22314f" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="26" y="42" width="68" height="11" rx="5.5" fill="#22314f"/>
+        <circle cx="60" cy="72" r="27" fill="#ffdfc2" stroke="#22314f" stroke-width="5"/>
+        <circle cx="50" cy="68" r="4" fill="#22314f"/>
+        <circle cx="70" cy="68" r="4" fill="#22314f"/>
+        <path d="M44 82 Q 60 92 76 82 Q 69 96 60 90 Q 51 96 44 82 Z" fill="#6b4f3a" stroke="#22314f" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M26 148 v-32 q0 -20 34 -20 q34 0 34 20 v32 Z" fill="#2f80c6" stroke="#22314f" stroke-width="5" stroke-linejoin="round"/>
+        <circle cx="60" cy="112" r="4.5" fill="#ffd66b" stroke="#22314f" stroke-width="3"/>
+        <circle cx="60" cy="128" r="4.5" fill="#ffd66b" stroke="#22314f" stroke-width="3"/>
       </svg>
     `;
     }
@@ -1211,23 +1230,29 @@ var Trolley;
     }
     function renderHostResult(game) {
         const winners = game.roundWinners;
+        const winnerTrack = game.winnerTrack;
+        if (!winnerTrack) {
+            return '';
+        }
         return `
       <section class="phase">
         <div class="phase-head">
           <div>
             <p class="eyebrow">Round ${game.round} · The verdict</p>
-            <h2 class="phase-heading" tabindex="-1">Track ${game.winnerTrack} wins!</h2>
-            <p class="lead">${game.autoTrack
-            ? "Time ran out — the trolley picked at random!"
-            : `Conductor ${escapeHtml(playerName(game, Trolley.conductorId(game)))} sent the trolley down Track ${game.winnerTrack}.`}</p>
+            <h2 class="phase-heading" tabindex="-1">Track ${winnerTrack} wins!</h2>
+            <p class="lead">Conductor ${escapeHtml(playerName(game, Trolley.conductorId(game)))} sent the trolley down Track ${winnerTrack}.</p>
           </div>
         </div>
 
-        ${renderTracks(game, { highlight: game.winnerTrack, trolleyGo: game.winnerTrack })}
+        ${renderTracks(game, { highlight: winnerTrack, trolleyGo: winnerTrack })}
 
-        <div class="verdict-banner">
+        <div class="verdict-banner verdict-banner--${winnerTrack.toLowerCase()}">
+          <span class="verdict-banner__sprite" aria-hidden="true">${conductorSprite()}</span>
+          <div class="verdict-banner__copy">
+            <strong>Team ${winnerTrack} scores!</strong>
+            <p>${winners.map((playerId) => escapeHtml(playerName(game, playerId))).join(', ')} — the Conductor sits this one out.</p>
+          </div>
           <span class="point-badge">+1</span>
-          <p>Every player on Team ${game.winnerTrack} scores — ${winners.map((playerId) => escapeHtml(playerName(game, playerId))).join(', ')}. The Conductor sits out scoring.</p>
         </div>
 
         <div class="result__actions">
@@ -1238,33 +1263,58 @@ var Trolley;
     `;
     }
     function renderHostGameover(game) {
-        const winners = game.players.filter((player) => player.points >= game.goal);
+        const champions = game.players.filter((player) => player.points >= game.goal);
         const standings = [...game.players].sort((first, second) => second.points - first.points);
+        const podium = standings.slice(0, 3);
+        const rest = standings.slice(3);
+        const medals = ['🥇', '🥈', '🥉'];
+        const podiumOrder = [2, 1, 3];
         return `
       <section class="phase">
         <p class="eyebrow">Game over</p>
         <h2 class="phase-heading result__title" tabindex="-1">
-          ${winners.map((player) => escapeHtml(player.name)).join(' & ')} ${winners.length > 1 ? 'win' : 'wins'} the game!
+          ${champions.map((player) => escapeHtml(player.name)).join(' & ')} ${champions.length > 1 ? 'win' : 'wins'} the game! 👑
         </h2>
-        <p class="lead">First to ${game.goal} points. Shared glory for everyone who made it.</p>
+        <p class="lead">First to ${game.goal} points — shared glory for everyone who made it.</p>
 
-        <div class="standings">
-          <div class="standings__head">
-            <h3>Final scores</h3>
-            <span>First to ${game.goal} wins</span>
-          </div>
-          <ol class="standings__list">
-            ${standings
-            .map((player, index) => `
-                  <li class="${player.points >= game.goal ? 'is-winner' : ''}">
-                    <span class="standing-place">${index + 1}</span>
-                    <span class="standing-name">${escapeHtml(player.name)}</span>
-                    <span class="standing-points">${player.points}<small> pt${player.points === 1 ? '' : 's'}</small></span>
-                  </li>
-                `)
+        <div class="podium">
+          ${podiumOrder
+            .map((place) => {
+            const player = podium[place - 1];
+            const champion = player.points >= game.goal;
+            return `
+                <div class="podium-step">
+                  <span class="podium-medal" aria-hidden="true">${medals[place - 1]}</span>
+                  <span class="podium-name">${escapeHtml(player.name)}${champion ? ' 👑' : ''}</span>
+                  <span class="podium-points">${player.points} pt${player.points === 1 ? '' : 's'}</span>
+                  <div class="podium-block podium-block--${place}">${place}</div>
+                </div>
+              `;
+        })
             .join('')}
-          </ol>
         </div>
+
+        ${rest.length > 0
+            ? `
+              <div class="standings">
+                <div class="standings__head">
+                  <h3>The rest of the train</h3>
+                  <span>First to ${game.goal} wins</span>
+                </div>
+                <ol class="standings__list">
+                  ${rest
+                .map((player, index) => `
+                        <li class="${player.points >= game.goal ? 'is-winner' : ''}">
+                          <span class="standing-place">${index + 4}</span>
+                          <span class="standing-name">${escapeHtml(player.name)}${player.points >= game.goal ? ' 👑' : ''}</span>
+                          <span class="standing-points">${player.points}<small> pt${player.points === 1 ? '' : 's'}</small></span>
+                        </li>
+                      `)
+                .join('')}
+                </ol>
+              </div>
+            `
+            : ''}
 
         <div class="result__actions">
           <button type="button" class="btn btn--primary" data-action="host-again">Play again (same crew)</button>
@@ -1289,7 +1339,7 @@ var Trolley;
       <div class="shell join-screen">
         <header class="game-bar">
           <button type="button" class="wordmark" data-action="go-home" title="Back to all modes">
-            <span>Trolley</span> Problem
+            <span>Train</span> of Consequences
           </button>
           <div class="game-bar__meta"><span class="net-pill">Join a room</span></div>
         </header>
@@ -1349,7 +1399,7 @@ var Trolley;
       <div class="shell join-screen">
         <header class="game-bar">
           <button type="button" class="wordmark" data-action="go-home" title="Back to all modes">
-            <span>Trolley</span> Problem
+            <span>Train</span> of Consequences
           </button>
         </header>
         <section class="panel join-panel connecting">
@@ -1417,7 +1467,7 @@ var Trolley;
         return `
       <header class="game-bar">
         <button type="button" class="wordmark" data-action="leave-room" title="Leave the room">
-          <span>Trolley</span> Problem
+          <span>Train</span> of Consequences
         </button>
         <div class="game-bar__meta">
           <span class="meta-pill">Room <strong>${escapeHtml(state.joinCode)}</strong></span>
@@ -1823,6 +1873,28 @@ var Trolley;
         state.revision += 1;
         broadcastViews();
         renderApp();
+        scheduleResultAdvance();
+    }
+    /** After the trolley crosses, the next round deals itself 5 seconds later —
+     * no indicator on screen. The timeout lives in the UI layer so the advance
+     * always broadcasts to every device. */
+    function scheduleResultAdvance() {
+        if (resultTimer !== null) {
+            clearTimeout(resultTimer);
+            resultTimer = null;
+        }
+        if (state.game && state.game.phase === 'result') {
+            resultTimer = window.setTimeout(() => {
+                resultTimer = null;
+                if (state.game && state.game.phase === 'result') {
+                    Trolley.nextRound(state.game);
+                    state.revision += 1;
+                    broadcastViews();
+                    renderApp();
+                    focusHeading();
+                }
+            }, RESULT_ADVANCE_MS);
+        }
     }
     function wireHost(host) {
         host.onReady = (code) => {
@@ -1831,6 +1903,7 @@ var Trolley;
             saveHostSession();
             broadcastViews();
             renderApp();
+            scheduleResultAdvance();
         };
         host.onError = (message) => {
             state.netError = message;
@@ -1990,6 +2063,10 @@ var Trolley;
             // Best effort.
         }
         clearSessions();
+        if (resultTimer !== null) {
+            clearTimeout(resultTimer);
+            resultTimer = null;
+        }
         state.host = null;
         state.client = null;
         state.roster = [];

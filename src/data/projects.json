@@ -66,9 +66,9 @@
     "image": "/procedural_gen.jpg"
   },
   {
-    "title": "Trolley Problem",
-    "desc": "A party game of impossible choices. Host a room on the big screen, everyone plays from their phone, and the Conductor decides who survives.",
-    "longDesc": "A TypeScript party game built around the trolley problem. One shared screen shows the trolley and two tracks; players join from their phones with a room code over peer-to-peer WebRTC. Each round players are split into two teams who build their track with Good Cards and sabotage the other track with Bad Cards, then the rotating Conductor chooses which track the trolley takes. First to six points wins. Features per-phase timers with auto-picks, rejoin support, and QR-code room joining.",
+    "title": "Train of Consequences",
+    "desc": "A trolley-problem party game. Host the fork on the big screen, teams build their tracks from their phones, and the Conductor decides who survives.",
+    "longDesc": "A TypeScript party game built around the trolley problem, styled like a cartoon board game. One shared screen shows the trolley and two tracks; players join from their phones with a room code over peer-to-peer WebRTC. Each round players are split into two teams who build their track with Good Cards and sabotage the other track with Bad Cards, then the rotating Conductor chooses which track the trolley takes. First to six points wins. Features per-phase timers with auto-picks, rejoin support, and QR-code room joining.",
     "tech": [
       "TypeScript",
       "WebRTC",
