@@ -1249,7 +1249,7 @@ var BadDates;
     }
     function drawToFull(game, playerId) {
         const player = game.players[playerId];
-        while (player.hand.charms.length < 4) {
+        while (player.hand.charms.length < 5) {
             player.hand.charms.push(drawCard(game, 'charm'));
         }
         while (player.hand.disasters.length < 3) {
@@ -1427,7 +1427,7 @@ var BadDates;
     const MAX_CODE_ATTEMPTS = 3;
     function makeRoomCode() {
         let code = '';
-        for (let index = 0; index < 5; index += 1) {
+        for (let index = 0; index < 4; index += 1) {
             code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
         }
         return code;
@@ -1753,7 +1753,7 @@ var BadDates;
     }
     const screen = document.getElementById('screen');
     function sanitizeCode(value) {
-        return value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+        return value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
     }
     function targetGoal() {
         const value = Number(state.goalInput);
@@ -2736,8 +2736,8 @@ var BadDates;
               type="text"
               class="join-code-input"
               value="${escapeHtml(state.joinCode)}"
-              placeholder="ABCDE"
-              maxlength="5"
+              placeholder="ABCD"
+              maxlength="4"
               autocomplete="off"
               autocapitalize="characters"
               spellcheck="false"
@@ -2771,7 +2771,7 @@ var BadDates;
             Join the table
             <span aria-hidden="true">→</span>
           </button>
-          <p class="setup-panel__hint">Type the 5-letter code shown on the big screen.</p>
+          <p class="setup-panel__hint">Type the 4-letter code shown on the big screen.</p>
         </section>
       </div>
     `;

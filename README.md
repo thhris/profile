@@ -86,3 +86,17 @@ The setup screen has a switch for every pack: Base Deck, Mixed Bag, Geek Pack,
 Geekier Pack, Convention Pack, Storybook Pack, Holiday Pack, Steamy Pack, Dark
 Secrets, Darker Secrets, and the Crowdfunded Pack. The deck is built from
 whichever switches are on, and the selection is remembered in `localStorage`.
+
+### Trolley Problem — The Party Game
+
+A second standalone game in `public/projects/trolley-problem/`, built on the
+same structure (source in `games/trolley/src/`, compiled to
+`public/projects/trolley-problem/game.js` by `npm run build:game`).
+
+One shared screen shows the trolley and two tracks; 3–10 players join from their
+phones with a 4-letter room code or QR. Each round a rotating Conductor faces
+two randomly drawn teams: everyone secretly plays a Good Card on their own
+track, each team agrees on one Bad Card for the opposing track (first tap wins),
+and the Conductor picks which track the trolley takes — everyone on that team
+scores a point. Phase timers auto-pick for anyone AFK, and the first player to
+6 points wins (shared victory for ties).

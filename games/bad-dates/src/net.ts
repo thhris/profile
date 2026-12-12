@@ -6,7 +6,7 @@ namespace BadDates {
 
   function makeRoomCode(): string {
     let code = '';
-    for (let index = 0; index < 5; index += 1) {
+    for (let index = 0; index < 4; index += 1) {
       code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
     }
     return code;

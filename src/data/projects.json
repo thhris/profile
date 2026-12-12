@@ -66,6 +66,21 @@
     "image": "/procedural_gen.jpg"
   },
   {
+    "title": "Trolley Problem",
+    "desc": "A party game of impossible choices. Host a room on the big screen, everyone plays from their phone, and the Conductor decides who survives.",
+    "longDesc": "A TypeScript party game built around the trolley problem. One shared screen shows the trolley and two tracks; players join from their phones with a room code over peer-to-peer WebRTC. Each round players are split into two teams who build their track with Good Cards and sabotage the other track with Bad Cards, then the rotating Conductor chooses which track the trolley takes. First to six points wins. Features per-phase timers with auto-picks, rejoin support, and QR-code room joining.",
+    "tech": [
+      "TypeScript",
+      "WebRTC",
+      "PeerJS",
+      "Party Game"
+    ],
+    "image": "/trolley_game.svg",
+    "badge": "Game",
+    "link": "/projects/trolley-problem/",
+    "playable": true
+  },
+  {
     "title": "Mars Parcel Tracking System",
     "desc": "A .NET 9 Web API for registering parcels destined for Mars, tracking status during transit, and exposing parcel data for consumption.",
     "longDesc": "A CRUD Web API built with .NET 9 and C# that allows users to register parcels, update their status, and retrieve parcel information. The API follows RESTful principles and includes proper error handling and validation.",

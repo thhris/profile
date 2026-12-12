@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM"],
+    "module": "none",
+    "outFile": "../../public/projects/trolley-problem/game.js",
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "removeComments": false
+  },
+  "files": ["src/cards.ts", "src/game.ts", "src/net.ts", "src/main.ts"]
+}

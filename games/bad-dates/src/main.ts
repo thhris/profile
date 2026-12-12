@@ -212,7 +212,7 @@ namespace BadDates {
   const screen = document.getElementById('screen');
 
   function sanitizeCode(value: string): string {
-    return value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+    return value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   }
 
   function targetGoal(): number {
@@ -1353,8 +1353,8 @@ namespace BadDates {
               type="text"
               class="join-code-input"
               value="${escapeHtml(state.joinCode)}"
-              placeholder="ABCDE"
-              maxlength="5"
+              placeholder="ABCD"
+              maxlength="4"
               autocomplete="off"
               autocapitalize="characters"
               spellcheck="false"
@@ -1388,7 +1388,7 @@ namespace BadDates {
             Join the table
             <span aria-hidden="true">→</span>
           </button>
-          <p class="setup-panel__hint">Type the 5-letter code shown on the big screen.</p>
+          <p class="setup-panel__hint">Type the 4-letter code shown on the big screen.</p>
         </section>
       </div>
     `;

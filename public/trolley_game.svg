@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="A trolley arriving at a track junction that splits into two tracks">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#171021"/>
+      <stop offset="1" stop-color="#0d0a12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#e0455e" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#e0455e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6d488"/>
+      <stop offset="1" stop-color="#e8b34d"/>
+    </linearGradient>
+    <linearGradient id="trackg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6edff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#f6edff" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+
+  <!-- stars -->
+  <g fill="#f6edff" opacity="0.35">
+    <circle cx="140" cy="120" r="2"/><circle cx="320" cy="80" r="1.5"/><circle cx="520" cy="150" r="2"/>
+    <circle cx="760" cy="70" r="1.5"/><circle cx="1040" cy="110" r="2"/><circle cx="1290" cy="80" r="1.5"/>
+    <circle cx="1470" cy="150" r="2"/><circle cx="1380" cy="230" r="1.5"/><circle cx="240" cy="220" r="1.5"/>
+  </g>
+
+  <!-- moon -->
+  <circle cx="1330" cy="170" r="58" fill="#f6edff" opacity="0.9"/>
+  <circle cx="1310" cy="158" r="10" fill="#d9cbe8" opacity="0.55"/>
+  <circle cx="1352" cy="184" r="7" fill="#d9cbe8" opacity="0.45"/>
+
+  <!-- ground -->
+  <rect y="640" width="1600" height="260" fill="#120d19"/>
+  <rect y="640" width="1600" height="6" fill="#f6edff" opacity="0.06"/>
+
+  <!-- tracks: junction at centre, splitting to two anchors -->
+  <g stroke="url(#trackg)" stroke-width="10" fill="none" stroke-linecap="round">
+    <path d="M120 760 C 420 760 560 720 800 640"/>
+    <path d="M1480 760 C 1180 760 1040 720 800 640"/>
+    <path d="M120 790 C 420 790 560 750 800 668"/>
+    <path d="M1480 790 C 1180 790 1040 750 800 668"/>
+  </g>
+  <!-- sleepers -->
+  <g stroke="#3a2f4a" stroke-width="8" opacity="0.9">
+    <path d="M300 726 l0 64"/><path d="M430 714 l0 64"/><path d="M560 696 l0 64"/><path d="M680 676 l0 62"/>
+    <path d="M1300 726 l0 64"/><path d="M1170 714 l0 64"/><path d="M1040 696 l0 64"/><path d="M920 676 l0 62"/>
+  </g>
+
+  <!-- junction bulb -->
+  <circle cx="800" cy="652" r="16" fill="#0d0a12" stroke="#e0455e" stroke-width="5"/>
+  <circle cx="800" cy="652" r="30" fill="none" stroke="#e0455e" stroke-width="2" opacity="0.4"/>
+
+  <!-- people silhouettes on each track -->
+  <g fill="#0d0a12" stroke="#f0c45a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- track A side -->
+    <circle cx="420" cy="662" r="20"/>
+    <path d="M420 682 v52 M420 700 l-26 22 M420 700 l26 22 M420 734 l-20 44 M420 734 l20 44"/>
+    <circle cx="540" cy="642" r="16"/>
+    <path d="M540 658 v42 M540 672 l-20 18 M540 672 l20 18 M540 700 l-16 36 M540 700 l16 36"/>
+  </g>
+  <g fill="#0d0a12" stroke="#4fd1a5" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- track B side -->
+    <circle cx="1180" cy="662" r="20"/>
+    <path d="M1180 682 v52 M1180 700 l-26 22 M1180 700 l26 22 M1180 734 l-20 44 M1180 734 l20 44"/>
+    <circle cx="1060" cy="642" r="16"/>
+    <path d="M1060 658 v42 M1060 672 l-20 18 M1060 672 l20 18 M1060 700 l-16 36 M1060 700 l16 36"/>
+  </g>
+
+  <!-- trolley -->
+  <g transform="translate(690 380)">
+    <path d="M110 0 L110 -70" stroke="#f6edff" stroke-width="6" opacity="0.65"/>
+    <path d="M96 -70 h28" stroke="#f6edff" stroke-width="6" opacity="0.65"/>
+    <rect x="0" y="0" width="220" height="190" rx="26" fill="url(#body)"/>
+    <rect x="0" y="0" width="220" height="190" rx="26" fill="none" stroke="#241426" stroke-width="8"/>
+    <rect x="26" y="26" width="74" height="58" rx="12" fill="#241426"/>
+    <rect x="120" y="26" width="74" height="58" rx="12" fill="#241426"/>
+    <rect x="26" y="104" width="168" height="14" rx="7" fill="#e0455e"/>
+    <rect x="26" y="132" width="110" height="10" rx="5" fill="#241426" opacity="0.35"/>
+    <circle cx="60" cy="196" r="24" fill="#241426"/>
+    <circle cx="160" cy="196" r="24" fill="#241426"/>
+    <circle cx="60" cy="196" r="9" fill="#f6edff"/>
+    <circle cx="160" cy="196" r="9" fill="#f6edff"/>
+  </g>
+
+  <!-- speed lines -->
+  <g stroke="#f6edff" stroke-width="6" stroke-linecap="round" opacity="0.35">
+    <path d="M600 470 h-90"/>
+    <path d="M620 530 h-60"/>
+    <path d="M640 590 h-100"/>
+  </g>
+</svg>

@@ -14,7 +14,7 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "build:game": "tsc -p games/bad-dates/tsconfig.json",
+    "build:game": "tsc -p games/bad-dates/tsconfig.json && tsc -p games/trolley/tsconfig.json",
     "prestart": "npm run build:game",
     "start": "react-scripts start",
     "prebuild": "npm run build:game",

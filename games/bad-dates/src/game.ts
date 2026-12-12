@@ -120,7 +120,7 @@ namespace BadDates {
   function drawToFull(game: Game, playerId: number): void {
     const player = game.players[playerId];
 
-    while (player.hand.charms.length < 4) {
+    while (player.hand.charms.length < 5) {
       player.hand.charms.push(drawCard(game, 'charm'));
     }
 

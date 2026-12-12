@@ -20,6 +20,12 @@ const games = [
     desc: 'Canvas fighter, local duel',
     icon: 'fighter',
   },
+  {
+    href: `${process.env.PUBLIC_URL || ''}/projects/trolley-problem/`,
+    title: 'Trolley Problem',
+    desc: 'Party game of hard choices',
+    icon: 'trolley',
+  },
 ];
 
 const gameIcons = {
@@ -34,6 +40,15 @@ const gameIcons = {
       <path d="M9.2 9.6v3M7.7 11.1h3" />
       <circle cx="14.7" cy="10.4" r="1.1" fill="currentColor" stroke="none" />
       <circle cx="17" cy="12.2" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  ),
+  trolley: (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M9.5 4.5 12 2.5l2.5 2" />
+      <rect x="5" y="4.5" width="14" height="11" rx="2" />
+      <path d="M5 10.5h14" />
+      <circle cx="9" cy="18.6" r="1.4" />
+      <circle cx="15" cy="18.6" r="1.4" />
     </svg>
   ),
 };
