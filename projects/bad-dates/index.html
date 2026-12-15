@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#14080d" />
+    <meta
+      name="description"
+      content="Bad Dates — a party game of terrible dates. Host on the big screen, everyone plays from their phone."
+    />
+    <title>Bad Dates — A Party Game of Terrible Dates</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="screen" class="screen" tabindex="-1"></main>
+    <noscript>
+      <p class="noscript">Bad Dates needs JavaScript to deal the cards.</p>
+    </noscript>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+    <script src="./game.js" defer></script>
+  </body>
+</html>
