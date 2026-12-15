@@ -68,3 +68,18 @@ test('footer keeps contact links but no game entry', () => {
     within(footer).queryByRole('link', { name: /play bad dates/i })
   ).not.toBeInTheDocument();
 });
+
+test('header renders Music link next to Games', () => {
+  render(<App />);
+
+  const banner = screen.getByRole('banner');
+  const gamesButton = within(banner).getByRole('button', { name: 'Games' });
+  const musicLinks = within(banner).getAllByRole('link', { name: /Music/ });
+
+  expect(musicLinks.length).toBeGreaterThanOrEqual(1);
+  musicLinks.forEach((link) => {
+    expect(link).toHaveAttribute('href', 'https://music-6tv.pages.dev');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+  expect(gamesButton.closest('.nav-extras')).toContainElement(musicLinks[0]);
+});

@@ -69,9 +69,19 @@
 }
 
 /* Games dropdown ----------------------------------------------------------- */
+.nav-extras {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: auto;
+}
+
 .nav-games {
   position: relative;
-  margin-right: auto;
+}
+
+.nav-music {
+  text-decoration: none;
 }
 
 .games-toggle {
@@ -1345,7 +1355,7 @@ button.project-link {
     text-align: center;
   }
 
-  .nav-games {
+  .nav-extras {
     display: none;
   }
 

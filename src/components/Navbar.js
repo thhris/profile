@@ -118,57 +118,68 @@ export default function Navbar() {
           <span className="brand-name">Teodor Hristoforov</span>
         </a>
 
-        <div className="nav-games" ref={gamesRef}>
-          <button
-            type="button"
-            className={`games-toggle${gamesOpen ? ' is-open' : ''}`}
-            aria-expanded={gamesOpen}
-            aria-haspopup="true"
-            onClick={() => setGamesOpen((open) => !open)}
-          >
-            Games
-            <svg className="games-caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
+        <div className="nav-extras">
+          <div className="nav-games" ref={gamesRef}>
+            <button
+              type="button"
+              className={`games-toggle${gamesOpen ? ' is-open' : ''}`}
+              aria-expanded={gamesOpen}
+              aria-haspopup="true"
+              onClick={() => setGamesOpen((open) => !open)}
+            >
+              Games
+              <svg className="games-caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
 
-          <div
-            className={`games-menu${gamesOpen ? ' is-open' : ''}`}
-            role="menu"
-            aria-label="Games"
-          >
-            <span className="games-menu-caption">Opens in a new tab</span>
-            {games.map((game) => (
-              <a
-                key={game.href}
-                role="menuitem"
-                className="games-menu-item"
-                href={game.href}
-                target="_blank"
-                rel="noreferrer"
-                onClick={closeGames}
-              >
-                <span
-                  className={`games-menu-icon games-menu-icon--${game.icon}`}
-                  aria-hidden="true"
+            <div
+              className={`games-menu${gamesOpen ? ' is-open' : ''}`}
+              role="menu"
+              aria-label="Games"
+            >
+              <span className="games-menu-caption">Opens in a new tab</span>
+              {games.map((game) => (
+                <a
+                  key={game.href}
+                  role="menuitem"
+                  className="games-menu-item"
+                  href={game.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={closeGames}
                 >
-                  {gameIcons[game.icon]}
-                </span>
-                <span className="games-menu-copy">
-                  <span className="games-menu-title">{game.title}</span>
-                  <span className="games-menu-desc">{game.desc}</span>
-                </span>
-                <svg
-                  className="games-menu-external"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path d="M7 17 17 7M9 7h8v8" />
-                </svg>
-              </a>
-            ))}
+                  <span
+                    className={`games-menu-icon games-menu-icon--${game.icon}`}
+                    aria-hidden="true"
+                  >
+                    {gameIcons[game.icon]}
+                  </span>
+                  <span className="games-menu-copy">
+                    <span className="games-menu-title">{game.title}</span>
+                    <span className="games-menu-desc">{game.desc}</span>
+                  </span>
+                  <svg
+                    className="games-menu-external"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M7 17 17 7M9 7h8v8" />
+                  </svg>
+                </a>
+              ))}
+            </div>
           </div>
+
+          <a
+            className="games-toggle nav-music"
+            href="https://music-6tv.pages.dev"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Music
+          </a>
         </div>
 
         <button
@@ -227,6 +238,18 @@ export default function Navbar() {
                 <span aria-hidden="true"> ↗</span>
               </a>
             ))}
+          </div>
+          <div className="nav-games-group" role="group" aria-label="Music">
+            <span className="nav-games-label">Music</span>
+            <a
+              href="https://music-6tv.pages.dev"
+              target="_blank"
+              rel="noreferrer"
+              onClick={closeMenu}
+            >
+              Music
+              <span aria-hidden="true"> ↗</span>
+            </a>
           </div>
           <a className="nav-cta" href="#contact" onClick={closeMenu}>
             Hire me
