@@ -637,7 +637,7 @@ namespace BadDates {
         <section class="panel room-panel" aria-labelledby="room-title">
           <div class="room-panel__code">
             <p class="eyebrow" id="room-title">Room code</p>
-            <p class="room-code" aria-live="polite">${state.hostReady ? state.hostCode : '·····'}</p>
+            <p class="room-code" aria-live="polite">${state.hostReady ? state.hostCode : '····'}</p>
             <p class="join-url">On a phone, visit<br /><strong>${escapeHtml(shortUrl(url))}</strong></p>
             ${qr ? `<div class="qr-box" aria-hidden="true">${qr}</div>` : ''}
             <p class="muted">…or scan this from the couch.</p>
@@ -1005,14 +1005,16 @@ namespace BadDates {
       build: {
         label: 'Build your date',
         title: 'build a dream date',
-        body: `Choose 2 Charm cards for ${game.players[game.judge].name}. Make it sound irresistible — then pass the device on.`
+        body: `Choose 2 Charm cards for ${escapeHtml(
+          game.players[game.judge].name
+        )}. Make it sound irresistible — then pass the device on.`
       },
       sabotage: {
         label: 'Sabotage a date',
         title: 'ruin someone’s date',
-        body: `Choose 1 Red Flag card for ${
+        body: `Choose 1 Red Flag card for ${escapeHtml(
           game.players[leftNeighbour(game, actor.id)].name
-        }'s date. Be creative, be cruel, be quick.`
+        )}'s date. Be creative, be cruel, be quick.`
       },
       judge: {
         label: 'The Judge decides',

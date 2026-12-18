@@ -63,8 +63,8 @@ React bundle and is only downloaded when someone plays it.
 
 ### Bad Dates card game
 
-The footer links to a standalone card game in
-`public/projects/bad-dates/`. Its source lives in
+A standalone card game in `public/projects/bad-dates/`, linked from the Games
+menu in the navbar. Its source lives in
 `games/bad-dates/src/` and is compiled into
 `public/projects/bad-dates/game.js`:
 

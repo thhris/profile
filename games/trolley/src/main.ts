@@ -1062,7 +1062,6 @@ namespace Trolley {
 
   function renderPhoneGood(view: PlayerView): string {
     if (view.pickedGoodId) {
-      const picked = view.options.find((card) => card.id === view.pickedGoodId);
       return `
         <section class="phase">
           <div class="phase-head">
@@ -1072,7 +1071,6 @@ namespace Trolley {
               <p class="lead">${view.autoPicked ? 'Time ran out — a random card was played for you.' : 'Your card is on Team ' + view.role + "'s track. Waiting for the others…"}</p>
             </div>
           </div>
-          ${view.autoPicked ? '' : ''}
         </section>
       `;
     }

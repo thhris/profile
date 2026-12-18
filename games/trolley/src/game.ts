@@ -208,7 +208,6 @@ namespace Trolley {
 
   /** Good cards are revealed on their own team's track; bad pools are dealt. */
   function resolveGood(game: Game): void {
-
     for (const track of ['A', 'B'] as Track[]) {
       game.tracks[track].good = game.teams[track]
         .map((playerId) => {
@@ -255,7 +254,6 @@ namespace Trolley {
 
   /** Each team's bad card is laid on the OPPOSING team's track. */
   function resolveBad(game: Game): void {
-
     for (const team of ['A', 'B'] as Track[]) {
       const enemy: Track = team === 'A' ? 'B' : 'A';
       const pickedId = game.badPicks[team];
@@ -299,14 +297,10 @@ namespace Trolley {
 
     game.roundWinners = winners;
 
-    // Recycle every card used this round.
+    // Recycle every card used this round. The bad card laid on a track is a
+    // clone of a pool card, so the pool discard already covers it.
     for (const team of ['A', 'B'] as Track[]) {
       game.discards.good.push(...game.tracks[team].good);
-
-      if (game.tracks[team].bad) {
-        game.discards.bad.push(game.tracks[team].bad as Card);
-      }
-
       game.discards.bad.push(...game.badPools[team]);
 
       for (const playerId of game.teams[team]) {
@@ -336,7 +330,6 @@ namespace Trolley {
     if (game.phase !== 'gameover') {
       return false;
     }
-
 
     for (const player of game.players) {
       player.points = 0;
