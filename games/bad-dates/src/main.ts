@@ -738,7 +738,7 @@ namespace BadDates {
 
         ${state.netError ? `<p class="notice" role="status">${escapeHtml(state.netError)}</p>` : ''}
 
-        <div class="host-grid">
+        <div class="host-grid" data-count="${total}">
           ${game.buildOrder
             .map((playerId) => {
               const date = game.dates[playerId];
@@ -779,7 +779,7 @@ namespace BadDates {
         <div class="phase-head">
           <div>
             <p class="eyebrow">Round ${game.round} · Sabotage</p>
-            <h2 class="phase-heading" tabindex="-1">Ruining dates, one red flag at a time</h2>
+            <h2 class="phase-heading" tabindex="-1">Ruining dates, one red flag each</h2>
             <p class="lead">Each player attaches 1 Red Flag to the date on their left. Flags stay secret until the pick.</p>
           </div>
           <div class="selection-count" aria-live="polite">
@@ -790,7 +790,7 @@ namespace BadDates {
 
         ${state.netError ? `<p class="notice" role="status">${escapeHtml(state.netError)}</p>` : ''}
 
-        <div class="host-grid">
+        <div class="host-grid" data-count="${game.sabotageOrder.length}">
           ${game.sabotageOrder
             .map((playerId) => {
               const targetId = leftNeighbour(game, playerId);
@@ -830,7 +830,7 @@ namespace BadDates {
           <div class="judge-badge" aria-hidden="true"><span>★</span><small>The Judge</small></div>
         </div>
 
-        <div class="date-grid">
+        <div class="date-grid" data-count="${game.buildOrder.length}">
           ${game.buildOrder.map((playerId, index) => renderDateCard(game, playerId, index, false)).join('')}
         </div>
       </section>
@@ -841,6 +841,10 @@ namespace BadDates {
 
   function renderScoreStrip(game: Game, winnerId?: number, cardPick = false): string {
     const activeId = winnerId === undefined ? currentActor(game) : winnerId;
+    const everyonePicking =
+      winnerId === undefined &&
+      game.simultaneous &&
+      (game.phase === 'build' || game.phase === 'sabotage');
 
     return `
       <div class="score-strip${cardPick ? ' score-strip--card-pick' : ''}" aria-label="Scores">
@@ -848,7 +852,13 @@ namespace BadDates {
           .map(
             (player) => `
               <div class="score${player.id === game.judge ? ' score--judge' : ''}${
-                player.id === activeId ? ' score--active' : ''
+                everyonePicking
+                  ? canAct(game, player.id)
+                    ? ' score--active'
+                    : ''
+                  : player.id === activeId
+                    ? ' score--active'
+                    : ''
               }${player.points >= game.goal ? ' score--winner' : ''}">
                 <span class="score__name">${escapeHtml(player.name)}</span>
                 <span class="score__points">${player.points}</span>
@@ -1903,7 +1913,7 @@ namespace BadDates {
       players,
       judgeId: game.judge,
       you: { id: playerId, name: you.name, isJudge: playerId === game.judge },
-      yourTurn: game.phase !== 'result' && currentActor(game) === playerId,
+      yourTurn: game.phase !== 'result' && canAct(game, playerId),
       hand: cloneHand(you.hand),
       status,
       dates,
@@ -1943,7 +1953,7 @@ namespace BadDates {
     };
   }
 
-  function broadcastViews(): void {
+  function broadcastViews(persist = true): void {
     const host = state.host;
 
     if (!host) {
@@ -1961,7 +1971,28 @@ namespace BadDates {
       });
     }
 
-    saveHostSession();
+    if (persist) {
+      saveHostSession();
+    }
+  }
+
+  let hostSyncTimer: number | null = null;
+
+  /** Re-sends the current views periodically so a phone that missed a message can catch up. */
+  function startHostSync(): void {
+    stopHostSync();
+    hostSyncTimer = window.setInterval(() => {
+      if (state.mode === 'host' && state.host && state.hostReady) {
+        broadcastViews(false);
+      }
+    }, 2500);
+  }
+
+  function stopHostSync(): void {
+    if (hostSyncTimer !== null) {
+      window.clearInterval(hostSyncTimer);
+      hostSyncTimer = null;
+    }
   }
 
   /** Persists the room so a TV refresh can restore it: same code, same game. */
@@ -2008,7 +2039,7 @@ namespace BadDates {
 
     const normalized = name.toLowerCase();
     const returning = state.roster.find(
-      (entry) => !entry.online && entry.name.toLowerCase() === normalized
+      (entry) => entry.name.toLowerCase() === normalized
     );
 
     if (returning) {
@@ -2098,10 +2129,8 @@ namespace BadDates {
       return;
     }
 
-    const actor = currentActor(game);
-
     if (msg.type === 'build') {
-      if (game.phase !== 'build' || entry.playerId !== actor) {
+      if (game.phase !== 'build' || !canAct(game, entry.playerId)) {
         return;
       }
 
@@ -2113,7 +2142,7 @@ namespace BadDates {
 
       submitBuild(game, entry.playerId, cards);
     } else if (msg.type === 'sabotage') {
-      if (game.phase !== 'sabotage' || entry.playerId !== actor || typeof msg.cardId !== 'string') {
+      if (game.phase !== 'sabotage' || !canAct(game, entry.playerId) || typeof msg.cardId !== 'string') {
         return;
       }
 
@@ -2189,6 +2218,7 @@ namespace BadDates {
     state.host = host;
     wireHost(host);
     host.start();
+    startHostSync();
     renderApp();
   }
 
@@ -2211,6 +2241,7 @@ namespace BadDates {
 
     if (isRestorableGame(saved.game)) {
       state.game = saved.game;
+      state.game.simultaneous = true;
       state.revision = Number(saved.revision) || 1;
     } else {
       state.game = null;
@@ -2230,6 +2261,7 @@ namespace BadDates {
     state.host = host;
     wireHost(host);
     host.start(saved.code);
+    startHostSync();
     renderApp();
   }
 
@@ -2242,7 +2274,8 @@ namespace BadDates {
       state.game = createGame(
         state.roster.map((entry) => entry.name),
         targetGoal(),
-        state.expansions
+        state.expansions,
+        true
       );
     } catch (err) {
       state.netError = err instanceof Error ? err.message : 'Could not start the game.';
@@ -2326,6 +2359,12 @@ namespace BadDates {
         return;
       }
 
+      // Heartbeat updates carry the same revision; skip re-rendering (and
+      // stealing focus from a half-filled blank) when nothing changed.
+      if (state.view && state.view.revision === view.revision) {
+        return;
+      }
+
       const key = `${view.phase}:${view.round}:${view.hand.charms.map((card) => card.id).join(',')}:${view.hand.disasters
         .map((card) => card.id)
         .join(',')}`;
@@ -2390,6 +2429,7 @@ namespace BadDates {
   }
 
   function closeNet(): void {
+    stopHostSync();
     try {
       state.host?.destroy();
     } catch {
@@ -2850,6 +2890,9 @@ namespace BadDates {
     if (!screen) {
       return;
     }
+
+    screen.classList.toggle('screen--host', state.mode === 'host');
+    screen.classList.toggle('screen--local', state.mode === 'local');
 
     if (state.mode === 'home') {
       screen.innerHTML = renderHome();

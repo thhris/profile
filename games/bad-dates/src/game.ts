@@ -32,6 +32,8 @@ namespace BadDates {
     buildOrder: number[];
     sabotageOrder: number[];
     cursor: number;
+    /** Online rooms let every player pick simultaneously; pass-and-play advances in turn order. */
+    simultaneous: boolean;
     handoff: boolean;
     result: RoundResult | null;
     gameOver: boolean;
@@ -144,7 +146,8 @@ namespace BadDates {
   export function createGame(
     names: string[],
     goal = 7,
-    expansionIds: string[] = ALL_EXPANSION_IDS
+    expansionIds: string[] = ALL_EXPANSION_IDS,
+    simultaneous = false
   ): Game {
     if (names.length < 3) {
       throw new Error('Bad Dates needs at least three players.');
@@ -177,6 +180,7 @@ namespace BadDates {
       buildOrder: [],
       sabotageOrder: [],
       cursor: 0,
+      simultaneous,
       handoff: true,
       result: null,
       gameOver: false,
@@ -213,6 +217,28 @@ namespace BadDates {
       : game.buildOrder[game.cursor];
   }
 
+  /** Whether this player still has an action to take in the current phase. */
+  export function canAct(game: Game, playerId: number): boolean {
+    if (game.phase === 'build') {
+      return game.buildOrder.includes(playerId) && !game.dates[playerId];
+    }
+
+    if (game.phase === 'sabotage') {
+      if (!game.sabotageOrder.includes(playerId)) {
+        return false;
+      }
+
+      const targetDate = game.dates[leftNeighbour(game, playerId)];
+      return Boolean(targetDate && !targetDate.disaster);
+    }
+
+    if (game.phase === 'judge') {
+      return playerId === game.judge;
+    }
+
+    return false;
+  }
+
   export function revealHand(game: Game): void {
     game.handoff = false;
   }
@@ -224,8 +250,27 @@ namespace BadDates {
     hand.splice(0, hand.length, ...remaining);
   }
 
+  function allBuildsLocked(game: Game): boolean {
+    return game.buildOrder.every((playerId) => Boolean(game.dates[playerId]));
+  }
+
+  function allFlagsDelivered(game: Game): boolean {
+    return game.sabotageOrder.every((playerId) => {
+      const targetDate = game.dates[leftNeighbour(game, playerId)];
+      return Boolean(targetDate && targetDate.disaster);
+    });
+  }
+
   export function submitBuild(game: Game, playerId: number, cards: PlayedCard[]): void {
     if (game.phase !== 'build' || cards.length !== 2) {
+      return;
+    }
+
+    if (!game.buildOrder.includes(playerId) || game.dates[playerId]) {
+      return;
+    }
+
+    if (!game.simultaneous && currentActor(game) !== playerId) {
       return;
     }
 
@@ -241,6 +286,16 @@ namespace BadDates {
       disaster: null
     };
 
+    if (game.simultaneous) {
+      // Online: wait until everyone has locked in their date, then move on.
+      if (allBuildsLocked(game)) {
+        game.phase = 'sabotage';
+        game.cursor = 0;
+        game.handoff = true;
+      }
+      return;
+    }
+
     if (game.cursor + 1 < game.buildOrder.length) {
       game.cursor += 1;
       game.handoff = true;
@@ -253,14 +308,18 @@ namespace BadDates {
   }
 
   export function submitSabotage(game: Game, playerId: number, card: PlayedCard): void {
-    if (game.phase !== 'sabotage') {
+    if (game.phase !== 'sabotage' || !game.sabotageOrder.includes(playerId)) {
+      return;
+    }
+
+    if (!game.simultaneous && currentActor(game) !== playerId) {
       return;
     }
 
     const targetId = leftNeighbour(game, playerId);
     const targetDate = game.dates[targetId];
 
-    if (!targetDate) {
+    if (!targetDate || targetDate.disaster) {
       return;
     }
 
@@ -269,6 +328,16 @@ namespace BadDates {
       card: { ...card.card },
       fills: [...card.fills]
     };
+
+    if (game.simultaneous) {
+      // Online: every player sends one flag at their own pace.
+      if (allFlagsDelivered(game)) {
+        game.phase = 'judge';
+        game.cursor = 0;
+        game.handoff = true;
+      }
+      return;
+    }
 
     if (game.cursor + 1 < game.sabotageOrder.length) {
       game.cursor += 1;

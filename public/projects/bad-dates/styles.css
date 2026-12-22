@@ -118,7 +118,7 @@ input:focus-visible,
 .lead {
   max-width: 48rem;
   color: var(--cream-dim);
-  font-size: clamp(0.96rem, 1.5vw, 1.08rem);
+  font-size: clamp(1rem, 1.5vw, 1.14rem);
 }
 
 .muted {
@@ -1336,7 +1336,7 @@ input:focus-visible,
   display: block;
   margin-bottom: 0.3rem;
   color: var(--gold);
-  font-size: 0.63rem;
+  font-size: 0.69rem;
   font-weight: 900;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1349,7 +1349,7 @@ input:focus-visible,
 .played p {
   color: var(--cream);
   font-family: var(--body);
-  font-size: 0.95rem;
+  font-size: 1.02rem;
   font-weight: 500;
   line-height: 1.5;
 }
@@ -1359,7 +1359,7 @@ input:focus-visible,
 }
 
 .played--compact p {
-  font-size: 0.88rem;
+  font-size: 0.97rem;
 }
 
 .played .blank {
@@ -1429,7 +1429,7 @@ input:focus-visible,
 .date-card__head h3 {
   order: -1;
   font-family: var(--display);
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   letter-spacing: -0.035em;
 }
 
@@ -2221,5 +2221,277 @@ input:focus-visible,
 
   .mode-card {
     padding: 0.9rem 1rem;
+  }
+}
+
+/* Host (TV) readability & space ------------------------------------------- */
+.screen--host {
+  width: min(100%, 1560px);
+  padding: clamp(0.9rem, 2.2vw, 2rem);
+  padding-top: max(clamp(0.9rem, 2.2vw, 2rem), env(safe-area-inset-top));
+  padding-bottom: max(clamp(0.9rem, 2.2vw, 2rem), env(safe-area-inset-bottom));
+}
+
+.screen--host .wordmark {
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+}
+
+.screen--host .game-bar {
+  padding-bottom: 0.85rem;
+}
+
+.screen--host .meta-pill {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.82rem;
+}
+
+.screen--host .score-strip {
+  gap: 0.65rem;
+  padding-bottom: 0.85rem;
+}
+
+.screen--host .score {
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem 0.55rem 0.95rem;
+  border-radius: 0.8rem;
+  font-size: 1rem;
+}
+
+.screen--host .score__name {
+  max-width: 15rem;
+}
+
+.screen--host .score__points {
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  font-size: 1.05rem;
+}
+
+.screen--host .score__tag {
+  font-size: 0.62rem;
+}
+
+.screen--host .steps {
+  gap: 0.5rem;
+  margin-bottom: 1.35rem;
+  padding: 0.45rem;
+  border-radius: 0.9rem;
+}
+
+.screen--host .step {
+  gap: 0.55rem;
+  padding: 0.55rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+.screen--host .step__number {
+  width: 1.55rem;
+  height: 1.55rem;
+  font-size: 0.72rem;
+}
+
+.screen--host .eyebrow {
+  font-size: 0.85rem;
+}
+
+.screen--host .phase {
+  gap: 1.15rem;
+}
+
+.screen--host .phase-head h2 {
+  max-width: 28ch;
+  font-size: clamp(2rem, 4.2vw, 3.8rem);
+}
+
+.screen--host .lead {
+  max-width: 58ch;
+  font-size: clamp(1.02rem, 1.45vw, 1.32rem);
+}
+
+.screen--host .selection-count {
+  min-width: 7.5rem;
+  padding: 0.85rem 1.15rem;
+  border-radius: 1.05rem;
+}
+
+.screen--host .selection-count strong {
+  font-size: 2.6rem;
+}
+
+.screen--host .selection-count span {
+  font-size: 1.1rem;
+}
+
+.screen--host .selection-count small {
+  font-size: 0.68rem;
+}
+
+.screen--host .game-foot {
+  margin-top: 1.2rem;
+  font-size: 0.8rem;
+}
+
+/* Host build & sabotage tiles */
+.screen--host .host-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.screen--host .host-grid[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.screen--host .host-grid[data-count="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.screen--host .host-grid[data-count="4"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.screen--host .host-grid[data-count="5"],
+.screen--host .host-grid[data-count="6"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.screen--host .host-grid[data-count="7"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.screen--host .host-tile {
+  align-content: start;
+  gap: 0.85rem;
+  padding: 1.05rem 1.2rem 1.2rem;
+  border-radius: 1.1rem;
+  background: rgba(255, 244, 227, 0.045);
+}
+
+.screen--host .host-tile.is-done {
+  border-color: rgba(240, 196, 90, 0.45);
+  background: rgba(240, 196, 90, 0.075);
+}
+
+.screen--host .host-tile__head {
+  gap: 0.8rem;
+}
+
+.screen--host .host-tile__head h3 {
+  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+}
+
+.screen--host .host-tile__status {
+  font-size: 0.74rem;
+}
+
+.screen--host .host-tile__body {
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.65rem;
+}
+
+.screen--host .host-tile__body .muted {
+  font-size: 0.98rem;
+}
+
+/* Host played cards */
+.screen--host .played,
+.screen--host .played--compact {
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.8rem;
+}
+
+.screen--host .played__label {
+  margin-bottom: 0.4rem;
+  font-size: 0.76rem;
+}
+
+.screen--host .played p,
+.screen--host .played--compact p {
+  font-size: clamp(1.02rem, 1.4vw, 1.3rem);
+  line-height: 1.42;
+}
+
+/* Host dates */
+.screen--host .date-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.screen--host .date-grid[data-count="5"],
+.screen--host .date-grid[data-count="6"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.screen--host .date-grid[data-count="7"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.screen--host .date-card {
+  gap: 0.85rem;
+  padding: 1.25rem;
+  border-radius: 1.15rem;
+}
+
+.screen--host .date-card__head {
+  padding-bottom: 0.8rem;
+}
+
+.screen--host .date-card__head h3 {
+  font-size: clamp(1.4rem, 2vw, 1.85rem);
+}
+
+.screen--host .date-number {
+  font-size: 0.78rem;
+}
+
+.screen--host .date-card__charms {
+  gap: 0.65rem;
+}
+
+@media (max-width: 1100px) {
+  .screen--host .host-grid[data-count="7"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .screen--host .date-grid[data-count="5"],
+  .screen--host .date-grid[data-count="6"],
+  .screen--host .date-grid[data-count="7"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .screen--host .host-grid,
+  .screen--host .host-grid[data-count="2"],
+  .screen--host .host-grid[data-count="3"],
+  .screen--host .host-grid[data-count="4"],
+  .screen--host .host-grid[data-count="5"],
+  .screen--host .host-grid[data-count="6"],
+  .screen--host .host-grid[data-count="7"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .screen--host .host-grid,
+  .screen--host .host-grid[data-count="2"],
+  .screen--host .host-grid[data-count="3"],
+  .screen--host .host-grid[data-count="4"],
+  .screen--host .host-grid[data-count="5"],
+  .screen--host .host-grid[data-count="6"],
+  .screen--host .host-grid[data-count="7"],
+  .screen--host .date-grid,
+  .screen--host .date-grid[data-count="5"],
+  .screen--host .date-grid[data-count="6"],
+  .screen--host .date-grid[data-count="7"] {
+    grid-template-columns: 1fr;
+  }
+
+  .screen--host .host-tile__body {
+    grid-template-columns: 1fr;
+  }
+
+  .screen--host .phase-head h2 {
+    font-size: clamp(1.75rem, 8vw, 2.4rem);
   }
 }

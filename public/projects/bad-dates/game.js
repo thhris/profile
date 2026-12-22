@@ -1266,7 +1266,7 @@ var BadDates;
         game.result = null;
         game.buildOrder.forEach((playerId) => drawToFull(game, playerId));
     }
-    function createGame(names, goal = 7, expansionIds = BadDates.ALL_EXPANSION_IDS) {
+    function createGame(names, goal = 7, expansionIds = BadDates.ALL_EXPANSION_IDS, simultaneous = false) {
         if (names.length < 3) {
             throw new Error('Bad Dates needs at least three players.');
         }
@@ -1292,6 +1292,7 @@ var BadDates;
             buildOrder: [],
             sabotageOrder: [],
             cursor: 0,
+            simultaneous,
             handoff: true,
             result: null,
             gameOver: false,
@@ -1325,6 +1326,24 @@ var BadDates;
             : game.buildOrder[game.cursor];
     }
     BadDates.currentActor = currentActor;
+    /** Whether this player still has an action to take in the current phase. */
+    function canAct(game, playerId) {
+        if (game.phase === 'build') {
+            return game.buildOrder.includes(playerId) && !game.dates[playerId];
+        }
+        if (game.phase === 'sabotage') {
+            if (!game.sabotageOrder.includes(playerId)) {
+                return false;
+            }
+            const targetDate = game.dates[leftNeighbour(game, playerId)];
+            return Boolean(targetDate && !targetDate.disaster);
+        }
+        if (game.phase === 'judge') {
+            return playerId === game.judge;
+        }
+        return false;
+    }
+    BadDates.canAct = canAct;
     function revealHand(game) {
         game.handoff = false;
     }
@@ -1334,8 +1353,23 @@ var BadDates;
         const remaining = hand.filter((card) => !ids.has(card.id));
         hand.splice(0, hand.length, ...remaining);
     }
+    function allBuildsLocked(game) {
+        return game.buildOrder.every((playerId) => Boolean(game.dates[playerId]));
+    }
+    function allFlagsDelivered(game) {
+        return game.sabotageOrder.every((playerId) => {
+            const targetDate = game.dates[leftNeighbour(game, playerId)];
+            return Boolean(targetDate && targetDate.disaster);
+        });
+    }
     function submitBuild(game, playerId, cards) {
         if (game.phase !== 'build' || cards.length !== 2) {
+            return;
+        }
+        if (!game.buildOrder.includes(playerId) || game.dates[playerId]) {
+            return;
+        }
+        if (!game.simultaneous && currentActor(game) !== playerId) {
             return;
         }
         const player = game.players[playerId];
@@ -1348,6 +1382,15 @@ var BadDates;
             })),
             disaster: null
         };
+        if (game.simultaneous) {
+            // Online: wait until everyone has locked in their date, then move on.
+            if (allBuildsLocked(game)) {
+                game.phase = 'sabotage';
+                game.cursor = 0;
+                game.handoff = true;
+            }
+            return;
+        }
         if (game.cursor + 1 < game.buildOrder.length) {
             game.cursor += 1;
             game.handoff = true;
@@ -1359,12 +1402,15 @@ var BadDates;
     }
     BadDates.submitBuild = submitBuild;
     function submitSabotage(game, playerId, card) {
-        if (game.phase !== 'sabotage') {
+        if (game.phase !== 'sabotage' || !game.sabotageOrder.includes(playerId)) {
+            return;
+        }
+        if (!game.simultaneous && currentActor(game) !== playerId) {
             return;
         }
         const targetId = leftNeighbour(game, playerId);
         const targetDate = game.dates[targetId];
-        if (!targetDate) {
+        if (!targetDate || targetDate.disaster) {
             return;
         }
         removeCards(game.players[playerId].hand.disasters, [card]);
@@ -1372,6 +1418,15 @@ var BadDates;
             card: { ...card.card },
             fills: [...card.fills]
         };
+        if (game.simultaneous) {
+            // Online: every player sends one flag at their own pace.
+            if (allFlagsDelivered(game)) {
+                game.phase = 'judge';
+                game.cursor = 0;
+                game.handoff = true;
+            }
+            return;
+        }
         if (game.cursor + 1 < game.sabotageOrder.length) {
             game.cursor += 1;
             game.handoff = true;
@@ -2203,7 +2258,7 @@ var BadDates;
 
         ${state.netError ? `<p class="notice" role="status">${escapeHtml(state.netError)}</p>` : ''}
 
-        <div class="host-grid">
+        <div class="host-grid" data-count="${total}">
           ${game.buildOrder
             .map((playerId) => {
             const date = game.dates[playerId];
@@ -2237,7 +2292,7 @@ var BadDates;
         <div class="phase-head">
           <div>
             <p class="eyebrow">Round ${game.round} · Sabotage</p>
-            <h2 class="phase-heading" tabindex="-1">Ruining dates, one red flag at a time</h2>
+            <h2 class="phase-heading" tabindex="-1">Ruining dates, one red flag each</h2>
             <p class="lead">Each player attaches 1 Red Flag to the date on their left. Flags stay secret until the pick.</p>
           </div>
           <div class="selection-count" aria-live="polite">
@@ -2248,7 +2303,7 @@ var BadDates;
 
         ${state.netError ? `<p class="notice" role="status">${escapeHtml(state.netError)}</p>` : ''}
 
-        <div class="host-grid">
+        <div class="host-grid" data-count="${game.sabotageOrder.length}">
           ${game.sabotageOrder
             .map((playerId) => {
             const targetId = BadDates.leftNeighbour(game, playerId);
@@ -2285,7 +2340,7 @@ var BadDates;
           <div class="judge-badge" aria-hidden="true"><span>★</span><small>The Judge</small></div>
         </div>
 
-        <div class="date-grid">
+        <div class="date-grid" data-count="${game.buildOrder.length}">
           ${game.buildOrder.map((playerId, index) => renderDateCard(game, playerId, index, false)).join('')}
         </div>
       </section>
@@ -2294,11 +2349,20 @@ var BadDates;
     /* Local pass-and-play ----------------------------------------------------- */
     function renderScoreStrip(game, winnerId, cardPick = false) {
         const activeId = winnerId === undefined ? BadDates.currentActor(game) : winnerId;
+        const everyonePicking = winnerId === undefined &&
+            game.simultaneous &&
+            (game.phase === 'build' || game.phase === 'sabotage');
         return `
       <div class="score-strip${cardPick ? ' score-strip--card-pick' : ''}" aria-label="Scores">
         ${game.players
             .map((player) => `
-              <div class="score${player.id === game.judge ? ' score--judge' : ''}${player.id === activeId ? ' score--active' : ''}${player.points >= game.goal ? ' score--winner' : ''}">
+              <div class="score${player.id === game.judge ? ' score--judge' : ''}${everyonePicking
+            ? BadDates.canAct(game, player.id)
+                ? ' score--active'
+                : ''
+            : player.id === activeId
+                ? ' score--active'
+                : ''}${player.points >= game.goal ? ' score--winner' : ''}">
                 <span class="score__name">${escapeHtml(player.name)}</span>
                 <span class="score__points">${player.points}</span>
                 ${player.id === game.judge ? '<span class="score__tag">Judge</span>' : ''}
@@ -3213,7 +3277,7 @@ var BadDates;
             players,
             judgeId: game.judge,
             you: { id: playerId, name: you.name, isJudge: playerId === game.judge },
-            yourTurn: game.phase !== 'result' && BadDates.currentActor(game) === playerId,
+            yourTurn: game.phase !== 'result' && BadDates.canAct(game, playerId),
             hand: cloneHand(you.hand),
             status,
             dates,
@@ -3251,7 +3315,7 @@ var BadDates;
             gameOver: false
         };
     }
-    function broadcastViews() {
+    function broadcastViews(persist = true) {
         const host = state.host;
         if (!host) {
             return;
@@ -3265,7 +3329,25 @@ var BadDates;
                 view: state.game ? buildPlayerView(state.game, entry.playerId) : lobbyView(entry)
             });
         }
-        saveHostSession();
+        if (persist) {
+            saveHostSession();
+        }
+    }
+    let hostSyncTimer = null;
+    /** Re-sends the current views periodically so a phone that missed a message can catch up. */
+    function startHostSync() {
+        stopHostSync();
+        hostSyncTimer = window.setInterval(() => {
+            if (state.mode === 'host' && state.host && state.hostReady) {
+                broadcastViews(false);
+            }
+        }, 2500);
+    }
+    function stopHostSync() {
+        if (hostSyncTimer !== null) {
+            window.clearInterval(hostSyncTimer);
+            hostSyncTimer = null;
+        }
     }
     /** Persists the room so a TV refresh can restore it: same code, same game. */
     function saveHostSession() {
@@ -3299,7 +3381,7 @@ var BadDates;
             return;
         }
         const normalized = name.toLowerCase();
-        const returning = state.roster.find((entry) => !entry.online && entry.name.toLowerCase() === normalized);
+        const returning = state.roster.find((entry) => entry.name.toLowerCase() === normalized);
         if (returning) {
             returning.connId = connId;
             returning.name = name;
@@ -3365,9 +3447,8 @@ var BadDates;
         if (!entry || !game) {
             return;
         }
-        const actor = BadDates.currentActor(game);
         if (msg.type === 'build') {
-            if (game.phase !== 'build' || entry.playerId !== actor) {
+            if (game.phase !== 'build' || !BadDates.canAct(game, entry.playerId)) {
                 return;
             }
             const cards = cardsFromHand(game.players[entry.playerId].hand.charms, msg.cardIds, msg.fills);
@@ -3377,7 +3458,7 @@ var BadDates;
             BadDates.submitBuild(game, entry.playerId, cards);
         }
         else if (msg.type === 'sabotage') {
-            if (game.phase !== 'sabotage' || entry.playerId !== actor || typeof msg.cardId !== 'string') {
+            if (game.phase !== 'sabotage' || !BadDates.canAct(game, entry.playerId) || typeof msg.cardId !== 'string') {
                 return;
             }
             const cards = cardsFromHand(game.players[entry.playerId].hand.disasters, [msg.cardId], {
@@ -3443,6 +3524,7 @@ var BadDates;
         state.host = host;
         wireHost(host);
         host.start();
+        startHostSync();
         renderApp();
     }
     /** TV refresh recovery: reopen the same room code with the game restored. */
@@ -3457,6 +3539,7 @@ var BadDates;
         }
         if (isRestorableGame(saved.game)) {
             state.game = saved.game;
+            state.game.simultaneous = true;
             state.revision = Number(saved.revision) || 1;
         }
         else {
@@ -3475,6 +3558,7 @@ var BadDates;
         state.host = host;
         wireHost(host);
         host.start(saved.code);
+        startHostSync();
         renderApp();
     }
     function hostStart() {
@@ -3482,7 +3566,7 @@ var BadDates;
             return;
         }
         try {
-            state.game = BadDates.createGame(state.roster.map((entry) => entry.name), targetGoal(), state.expansions);
+            state.game = BadDates.createGame(state.roster.map((entry) => entry.name), targetGoal(), state.expansions, true);
         }
         catch (err) {
             state.netError = err instanceof Error ? err.message : 'Could not start the game.';
@@ -3553,6 +3637,11 @@ var BadDates;
             if (typeof view.revision !== 'number') {
                 return;
             }
+            // Heartbeat updates carry the same revision; skip re-rendering (and
+            // stealing focus from a half-filled blank) when nothing changed.
+            if (state.view && state.view.revision === view.revision) {
+                return;
+            }
             const key = `${view.phase}:${view.round}:${view.hand.charms.map((card) => card.id).join(',')}:${view.hand.disasters
                 .map((card) => card.id)
                 .join(',')}`;
@@ -3606,6 +3695,7 @@ var BadDates;
         renderApp();
     }
     function closeNet() {
+        stopHostSync();
         try {
             state.host?.destroy();
         }
@@ -3977,6 +4067,8 @@ var BadDates;
         if (!screen) {
             return;
         }
+        screen.classList.toggle('screen--host', state.mode === 'host');
+        screen.classList.toggle('screen--local', state.mode === 'local');
         if (state.mode === 'home') {
             screen.innerHTML = renderHome();
             return;
