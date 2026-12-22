@@ -454,22 +454,10 @@
 }
 
 .hero .eyebrow {
-  padding: 0.4rem 0.85rem 0.4rem 0.68rem;
+  padding: 0.4rem 0.85rem;
   color: var(--text-muted);
 }
 
-.hero .eyebrow::before {
-  display: none;
-}
-
-.status-dot {
-  width: 0.46rem;
-  height: 0.46rem;
-  border-radius: 50%;
-  background: #30d158;
-  box-shadow: 0 0 0 4px rgba(48, 209, 88, 0.12);
-  animation: pulseDot 2.4s ease-in-out infinite;
-}
 
 .hero h1 {
   max-width: 12ch;

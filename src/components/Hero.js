@@ -12,7 +12,6 @@ export default function Hero() {
       <div className="container hero-inner">
         <div className="hero-copy">
           <span className="eyebrow">
-            <span className="status-dot" aria-hidden="true" />
             Full Stack Developer
           </span>
 
