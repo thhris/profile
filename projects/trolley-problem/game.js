@@ -372,12 +372,10 @@ var Trolley;
             }
         }
         game.roundWinners = winners;
-        // Recycle every card used this round.
+        // Recycle every card used this round. The bad card laid on a track is a
+        // clone of a pool card, so the pool discard already covers it.
         for (const team of ['A', 'B']) {
             game.discards.good.push(...game.tracks[team].good);
-            if (game.tracks[team].bad) {
-                game.discards.bad.push(game.tracks[team].bad);
-            }
             game.discards.bad.push(...game.badPools[team]);
             for (const playerId of game.teams[team]) {
                 const options = game.goodOptions[playerId] || [];
@@ -1587,7 +1585,6 @@ var Trolley;
     }
     function renderPhoneGood(view) {
         if (view.pickedGoodId) {
-            const picked = view.options.find((card) => card.id === view.pickedGoodId);
             return `
         <section class="phase">
           <div class="phase-head">
@@ -1597,7 +1594,6 @@ var Trolley;
               <p class="lead">${view.autoPicked ? 'Time ran out — a random card was played for you.' : 'Your card is on Team ' + view.role + "'s track. Waiting for the others…"}</p>
             </div>
           </div>
-          ${view.autoPicked ? '' : ''}
         </section>
       `;
         }
